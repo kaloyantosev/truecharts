@@ -104,6 +104,8 @@ export default function BacktestChart({
   const [candlesData, setCandlesData] = useState<any[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(3);
   const [levelsData, setLevelsData] = useState<PriceLevel[]>([]);
+  const [londonOpen, setLondonOpen] = useState<{ hi: number; lo: number; label: string } | null>(null);
+  const [preMarketDelta, setPreMarketDelta] = useState<number>(0);
 
   // Interactive Tools: Cursor, Ruler (Measure), Long Position, Short Position
   const [activeTool, setActiveTool] = useState<ToolMode>("cursor");
@@ -228,6 +230,8 @@ export default function BacktestChart({
       setSpotPrice(data.spot || 0);
       setSinclair(data.sinclair);
       setDomData(data.dom);
+      setLondonOpen(data.londonOpen ?? null);
+      setPreMarketDelta(typeof data.preMarketDelta === "number" ? data.preMarketDelta : 0);
 
       const loadedCandles = Array.isArray(data.candles) ? data.candles : [];
       const loadedLevels = Array.isArray(data.levels) ? data.levels : [];
@@ -1151,6 +1155,8 @@ export default function BacktestChart({
             chartWidth={chartWrapperRef.current?.clientWidth || 0}
             chartHeight={chartWrapperRef.current?.clientHeight || 0}
             settings={fpSettings}
+            londonOpen={londonOpen}
+            preMarketDelta={preMarketDelta}
           />
 
           {/* Ruler Overlay */}

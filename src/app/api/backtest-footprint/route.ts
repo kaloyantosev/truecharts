@@ -27,25 +27,86 @@ export async function GET(req: NextRequest) {
 
     const validTimeframe = ["1m", "5m", "15m"].includes(timeframe) ? timeframe : "5m";
     const barSec = validTimeframe === "15m" ? 900 : validTimeframe === "1m" ? 60 : 300;
-    const nyTimeFormatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const isRth = (ts: number) => {
-      const parts = nyTimeFormatter.formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
+    const getTzMinutes = (ts: number, timeZone: string) => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
       const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
       const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
-      const mins = h * 60 + m;
+      return h * 60 + m;
+    };
+    const isRth = (ts: number) => {
+      const mins = getTzMinutes(ts, "America/New_York");
       return mins >= 9 * 60 + 30 && mins < 16 * 60;
     };
+    const allTfCandles = dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || [];
+    const all1mCandles = dayData.candles?.["1m"] || [];
+
+    // Invisibly compute London Open 15m H/L (08:00-08:15 Europe/London or 11:00-11:15 Europe/Sofia)
+    // and pre-RTH cumulative delta (11:00 BG -> 09:30 ET) before slicing chart to RTH 16:30 BG
+    let londonOpen: { hi: number; lo: number; label: string } | null = dayData.londonOpen ?? null;
+    const preSrc = all1mCandles.length > 0 ? all1mCandles : allTfCandles;
+    if (!londonOpen) {
+      let ldnHi = -Infinity;
+      let ldnLo = Infinity;
+      let usedPrimary = false;
+      for (const b of preSrc) {
+        const ts = Array.isArray(b) ? b[0] : b.time;
+        const ldnMin = getTzMinutes(ts, "Europe/London");
+        const bgMin = getTzMinutes(ts, "Europe/Sofia");
+        const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
+        const inFallback = !usedPrimary && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
+        if (inPrimary || inFallback) {
+          if (inPrimary && !usedPrimary) {
+            ldnHi = -Infinity;
+            ldnLo = Infinity;
+            usedPrimary = true;
+          }
+          ldnHi = Math.max(ldnHi, Number(b[2]));
+          ldnLo = Math.min(ldnLo, Number(b[3]));
+        }
+      }
+      if (Number.isFinite(ldnHi) && Number.isFinite(ldnLo)) {
+        londonOpen = { hi: ldnHi, lo: ldnLo, label: usedPrimary ? "LDN" : "LDN/11:00" };
+      }
+    }
+
+    let preMarketDelta = 0;
+    let prevPreClose: number | null = null;
+    for (const b of preSrc) {
+      const ts = Array.isArray(b) ? b[0] : b.time;
+      const bgMin = getTzMinutes(ts, "Europe/Sofia");
+      const nyMin = getTzMinutes(ts, "America/New_York");
+      if (bgMin >= 11 * 60 && nyMin < 9 * 60 + 30) {
+        const ih = Number(b[2]);
+        const il = Number(b[3]);
+        const ic = Number(b[4]);
+        const iv = Number(b[5]) || 0;
+        if (iv > 0) {
+          const iR = ih - il;
+          const bFrc =
+            iR > 0
+              ? (ic - il) / iR
+              : prevPreClose !== null && ic > prevPreClose
+              ? 1.0
+              : prevPreClose !== null && ic < prevPreClose
+              ? 0.0
+              : 0.5;
+          preMarketDelta += iv * bFrc - iv * (1.0 - bFrc);
+        }
+        prevPreClose = ic;
+      }
+    }
+
     const filterRth = (arr: any[]) => {
       const rth = arr.filter((b: any) => isRth(Array.isArray(b) ? b[0] : b.time));
       return rth.length > 0 ? rth : arr;
     };
-    const rawCandles = filterRth(dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || []);
-    const rawLtf = filterRth(dayData.candles?.["1m"] || []);
+    const rawCandles = filterRth(allTfCandles);
+    const rawLtf = filterRth(all1mCandles);
 
     const slotFormatter = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/New_York",
@@ -135,6 +196,8 @@ export async function GET(req: NextRequest) {
       sinclair: dayData.sinclair,
       levels: dayData.levels || [],
       dom: { "0dte": [], weekly: [] },
+      londonOpen,
+      preMarketDelta,
       candles,
       summary: {
         sessionHours: "09:30 - 16:00 US Eastern (Alpaca IEX)",

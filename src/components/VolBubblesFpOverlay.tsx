@@ -54,6 +54,8 @@ interface VolBubblesFpOverlayProps {
   chartWidth: number;
   chartHeight: number;
   settings: VolBubblesFpSettings;
+  londonOpen?: { hi: number; lo: number; label: string } | null;
+  preMarketDelta?: number;
 }
 
 // =============================================================================
@@ -178,6 +180,8 @@ export default function VolBubblesFpOverlay({
   chartWidth,
   chartHeight,
   settings,
+  londonOpen,
+  preMarketDelta = 0,
 }: VolBubblesFpOverlayProps) {
   if (!settings.enabled || candles.length === 0 || chartWidth <= 0 || chartHeight <= 0) {
     return null;
@@ -236,7 +240,7 @@ export default function VolBubblesFpOverlay({
     ltfBars?: [number, number, number, number, number, number][];
   }
 
-  let sessionCumDelta = 0;
+  let sessionCumDelta = preMarketDelta;
   const fpAllBars: FpBar[] = [];
 
   for (let i = 0; i < candles.length; i++) {
@@ -337,34 +341,40 @@ export default function VolBubblesFpOverlay({
     }
   }
 
-  // 2. London Open 15m High/Low (08:00-08:15 Europe/London or 11:00-11:15 Europe/Sofia fallback)
+  // 2. London Open 15m High/Low (08:00-08:15 Europe/London or 11:00-11:15 Europe/Sofia)
   let ldnHi: number | null = null;
   let ldnLo: number | null = null;
   let ldnConfIdx: number | null = null;
-  let ldnIsFb = false;
+  let ldnLabel = "LDN/11:00";
   if (settings.showLondonOpen) {
-    let ldnStartIdx: number | null = null;
-    for (let i = 0; i < candles.length; i++) {
-      const c = candles[i];
-      const ldnMin = getTzMinutes(c.time, "Europe/London");
-      const bgMin = getTzMinutes(c.time, "Europe/Sofia");
-      const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
-      const inFallback = (ldnStartIdx === null || ldnIsFb) && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
-      if (inPrimary || inFallback) {
-        if (ldnStartIdx === null) {
-          ldnStartIdx = i;
-          ldnHi = c.high;
-          ldnLo = c.low;
-          ldnIsFb = !inPrimary;
-        } else {
-          ldnHi = Math.max(ldnHi!, c.high);
-          ldnLo = Math.min(ldnLo!, c.low);
+    if (londonOpen && Number.isFinite(londonOpen.hi) && Number.isFinite(londonOpen.lo)) {
+      ldnHi = londonOpen.hi;
+      ldnLo = londonOpen.lo;
+      ldnConfIdx = 0;
+      ldnLabel = londonOpen.label || "LDN/11:00";
+    } else {
+      let ldnStartIdx: number | null = null;
+      let ldnIsFb = false;
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        const ldnMin = getTzMinutes(c.time, "Europe/London");
+        const bgMin = getTzMinutes(c.time, "Europe/Sofia");
+        const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
+        const inFallback = (ldnStartIdx === null || ldnIsFb) && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
+        if (inPrimary || inFallback) {
+          if (ldnStartIdx === null) {
+            ldnStartIdx = i;
+            ldnHi = c.high;
+            ldnLo = c.low;
+            ldnIsFb = !inPrimary;
+          } else {
+            ldnHi = Math.max(ldnHi!, c.high);
+            ldnLo = Math.min(ldnLo!, c.low);
+          }
+          ldnConfIdx = i;
         }
-        ldnConfIdx = i;
       }
-    }
-    if (ldnConfIdx === null || ldnConfIdx >= candles.length - 1 && candles.length < 3) {
-      // keep confirmed once window passed or >= 3 bars
+      ldnLabel = ldnIsFb ? "LDN/11:00" : "LDN";
     }
   }
 
@@ -573,7 +583,7 @@ export default function VolBubblesFpOverlay({
       {ldnHi !== null && ldnLo !== null && ldnConfIdx !== null && (() => {
         const yHi = priceToY(ldnHi);
         const yLo = priceToY(ldnLo);
-        const lPrefix = ldnIsFb ? "LDN/11:00" : "LDN";
+        const lPrefix = ldnLabel;
         return (
           <>
             {yHi !== null && yHi >= 8 && yHi <= plotBottom - 8 && (
