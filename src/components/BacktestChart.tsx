@@ -38,6 +38,8 @@ interface BacktestChartProps {
   heightClass?: string;
   isBlindMode?: boolean;
   onRandomDay?: () => void;
+  apiEndpoint?: string;
+  defaultFpSettings?: Partial<VolBubblesFpSettings>;
 }
 
 type ToolMode = "cursor" | "ruler" | "long" | "short";
@@ -66,6 +68,8 @@ export default function BacktestChart({
   heightClass = "h-[640px]",
   isBlindMode = false,
   onRandomDay,
+  apiEndpoint = "/api/backtest",
+  defaultFpSettings,
 }: BacktestChartProps) {
   // Fixed timeframe: 5-minute RTH
   const timeframe = "5m";
@@ -86,7 +90,10 @@ export default function BacktestChart({
   const [dragPart, setDragPart] = useState<null | "tp" | "sl" | "entry" | "rightEdge">(null);
 
   // Vol Bubbles & Axia Footprint Indicator State
-  const [fpSettings, setFpSettings] = useState<VolBubblesFpSettings>(DEFAULT_VOL_BUBBLES_FP_SETTINGS);
+  const [fpSettings, setFpSettings] = useState<VolBubblesFpSettings>({
+    ...DEFAULT_VOL_BUBBLES_FP_SETTINGS,
+    ...defaultFpSettings,
+  });
   const [showFpMenu, setShowFpMenu] = useState<boolean>(false);
 
   // Lot Size & Contract Multiplier: 0.10 lot for SPY, 0.05 lot for QQQ
@@ -188,7 +195,7 @@ export default function BacktestChart({
 
     try {
       const res = await fetch(
-        `/api/backtest?ticker=${ticker}&timeframe=5m&date=${selectedDate}`
+        `${apiEndpoint}?ticker=${ticker}&timeframe=5m&date=${selectedDate}`
       );
       if (!res.ok) throw new Error("Failed to load backtest data");
       const data = await res.json();
@@ -217,7 +224,7 @@ export default function BacktestChart({
     } finally {
       setLoading(false);
     }
-  }, [ticker, selectedDate, renderChartData]);
+  }, [ticker, selectedDate, apiEndpoint, renderChartData]);
 
   // Initialize Lightweight Chart
   useEffect(() => {

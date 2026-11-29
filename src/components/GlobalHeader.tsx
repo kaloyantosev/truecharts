@@ -186,6 +186,14 @@ export default function GlobalHeader({
             <span className="text-[var(--warn)]">⏪</span>
             <span>Backtester</span>
           </Link>
+
+          <Link
+            href="/backtest-footprint"
+            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--accent)] text-[var(--fg)] rounded-md text-xs font-semibold transition-colors"
+          >
+            <span className="text-[var(--up)]">👣</span>
+            <span>Backtester Footprint</span>
+          </Link>
         </div>
 
         {/* API Connection Indicator */}
