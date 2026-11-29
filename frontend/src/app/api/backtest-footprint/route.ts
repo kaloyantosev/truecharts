@@ -27,8 +27,25 @@ export async function GET(req: NextRequest) {
 
     const validTimeframe = ["1m", "5m", "15m"].includes(timeframe) ? timeframe : "5m";
     const barSec = validTimeframe === "15m" ? 900 : validTimeframe === "1m" ? 60 : 300;
-    const rawCandles = dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || [];
-    const rawLtf = dayData.candles?.["1m"] || [];
+    const nyTimeFormatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const isRth = (ts: number) => {
+      const parts = nyTimeFormatter.formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
+      const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
+      const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
+      const mins = h * 60 + m;
+      return mins >= 9 * 60 + 30 && mins < 16 * 60;
+    };
+    const filterRth = (arr: any[]) => {
+      const rth = arr.filter((b: any) => isRth(Array.isArray(b) ? b[0] : b.time));
+      return rth.length > 0 ? rth : arr;
+    };
+    const rawCandles = filterRth(dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || []);
+    const rawLtf = filterRth(dayData.candles?.["1m"] || []);
 
     const slotFormatter = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/New_York",
@@ -53,7 +70,7 @@ export async function GET(req: NextRequest) {
     for (let di = lookbackStart; di < dateIdx; di++) {
       const prevDay = (dataset.days as Record<string, any>)[availableDates[di]];
       if (!prevDay) continue;
-      const prevRaw = prevDay.candles?.[validTimeframe] || prevDay.candles?.["5m"] || [];
+      const prevRaw = filterRth(prevDay.candles?.[validTimeframe] || prevDay.candles?.["5m"] || []);
       for (const b of prevRaw) {
         const ts = Array.isArray(b) ? b[0] : b.time;
         const vol = Number(Array.isArray(b) ? b[5] : b.volume) || 0;

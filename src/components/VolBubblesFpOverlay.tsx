@@ -17,6 +17,7 @@ export interface VolBubblesFpSettings {
   enabled: boolean;
   showBubbles: boolean;
   showRays: boolean;
+  showLondonOpen: boolean;
   showUsOpen: boolean;
   showPriceLine: boolean;
   showFootprint: boolean;
@@ -24,12 +25,16 @@ export interface VolBubblesFpSettings {
   thresholdMult: number;
   placement: "High/Low" | "Close";
   bubbleTextMode: "Volume" | "Multiple" | "Both";
+  fpMode?: "classic" | "split";
+  fpVolScale?: number;
+  fpImbRatio?: number;
 }
 
 export const DEFAULT_VOL_BUBBLES_FP_SETTINGS: VolBubblesFpSettings = {
   enabled: true,
   showBubbles: true,
   showRays: true,
+  showLondonOpen: true,
   showUsOpen: true,
   showPriceLine: true,
   showFootprint: true,
@@ -37,6 +42,9 @@ export const DEFAULT_VOL_BUBBLES_FP_SETTINGS: VolBubblesFpSettings = {
   thresholdMult: 1.5,
   placement: "High/Low",
   bubbleTextMode: "Volume",
+  fpMode: "classic",
+  fpVolScale: 10,
+  fpImbRatio: 4.0,
 };
 
 interface VolBubblesFpOverlayProps {
@@ -127,6 +135,35 @@ function axiaContrastText(intensity: number): string {
   return intensity < 0.34 ? "#0A0D14" : "#ffffff";
 }
 
+function niceStep(rawVal: number, minTick = 0.01): number {
+  const safe = Math.max(minTick, rawVal);
+  const p10 = Math.pow(10, Math.floor(Math.log10(safe)));
+  const norm = safe / p10;
+  const nice =
+    norm <= 1.25 ? 1.0 :
+    norm <= 1.75 ? 1.5 :
+    norm <= 2.25 ? 2.0 :
+    norm <= 2.75 ? 2.5 :
+    norm <= 3.5 ? 3.0 :
+    norm <= 4.5 ? 4.0 :
+    norm <= 6.25 ? 5.0 :
+    norm <= 8.5 ? 7.5 : 10.0;
+  return Math.max(minTick, Math.round((nice * p10) / minTick) * minTick);
+}
+
+function getTzMinutes(unixSec: number, timeZone: string): number {
+  const d = new Date((unixSec > 1e11 ? unixSec : unixSec * 1000));
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
+  const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
+  return h * 60 + m;
+}
+
 function medianOf(arr: number[]): number {
   if (arr.length === 0) return 0;
   const s = [...arr].sort((a, b) => a - b);
@@ -180,6 +217,11 @@ export default function VolBubblesFpOverlay({
   const allBubbles: BubbleItem[] = [];
   const topBubbles: BubbleItem[] = [];
 
+  const isSplitMode = settings.fpMode === "split";
+  const fpVolScale = settings.fpVolScale ?? 10;
+  const fpImbRatio = settings.fpImbRatio ?? 4.0;
+  const volHistory: number[] = [];
+
   interface FpBar {
     barIdx: number;
     o: number;
@@ -189,6 +231,7 @@ export default function VolBubblesFpOverlay({
     totVol: number;
     barDelta: number;
     cumDelta: number;
+    medBarVol: number;
     x: number;
     ltfBars?: [number, number, number, number, number, number][];
   }
@@ -272,6 +315,9 @@ export default function VolBubblesFpOverlay({
     const barDelta = barBuyTot - barSellTot;
     const barTotVol = c.ltfBars && c.ltfBars.length > 0 && barBuyTot + barSellTot > 0 ? barBuyTot + barSellTot : c.volume || 0;
     sessionCumDelta += barDelta;
+    volHistory.push(barTotVol);
+    if (volHistory.length > 20) volHistory.shift();
+    const medBarVol = medianOf(volHistory) || barTotVol;
 
     const x = logicalToX(i);
     if (x !== null && x >= -barPx && x <= plotRight + barPx) {
@@ -284,24 +330,69 @@ export default function VolBubblesFpOverlay({
         totVol: barTotVol,
         barDelta,
         cumDelta: sessionCumDelta,
+        medBarVol,
         x,
         ltfBars: c.ltfBars,
       });
     }
   }
 
-  // 2. US Open 15m High / Low (first 3 5m candles = 09:30–09:45 ET)
+  // 2. London Open 15m High/Low (08:00-08:15 Europe/London or 11:00-11:15 Europe/Sofia fallback)
+  let ldnHi: number | null = null;
+  let ldnLo: number | null = null;
+  let ldnConfIdx: number | null = null;
+  let ldnIsFb = false;
+  if (settings.showLondonOpen) {
+    let ldnStartIdx: number | null = null;
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      const ldnMin = getTzMinutes(c.time, "Europe/London");
+      const bgMin = getTzMinutes(c.time, "Europe/Sofia");
+      const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
+      const inFallback = (ldnStartIdx === null || ldnIsFb) && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
+      if (inPrimary || inFallback) {
+        if (ldnStartIdx === null) {
+          ldnStartIdx = i;
+          ldnHi = c.high;
+          ldnLo = c.low;
+          ldnIsFb = !inPrimary;
+        } else {
+          ldnHi = Math.max(ldnHi!, c.high);
+          ldnLo = Math.min(ldnLo!, c.low);
+        }
+        ldnConfIdx = i;
+      }
+    }
+    if (ldnConfIdx === null || ldnConfIdx >= candles.length - 1 && candles.length < 3) {
+      // keep confirmed once window passed or >= 3 bars
+    }
+  }
+
+  // 2b. US Open 15m High / Low (09:30–09:45 America/New_York)
   let usHi: number | null = null;
   let usLo: number | null = null;
-  if (settings.showUsOpen && candles.length >= 3) {
-    usHi = Math.max(candles[0].high, candles[1].high, candles[2].high);
-    usLo = Math.min(candles[0].low, candles[1].low, candles[2].low);
+  let usConfIdx: number | null = null;
+  if (settings.showUsOpen) {
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      const nyMin = getTzMinutes(c.time, "America/New_York");
+      if (nyMin >= 9 * 60 + 30 && nyMin < 9 * 60 + 45) {
+        usHi = usHi === null ? c.high : Math.max(usHi, c.high);
+        usLo = usLo === null ? c.low : Math.min(usLo, c.low);
+        usConfIdx = i;
+      }
+    }
+    if (usHi === null && candles.length >= 3) {
+      usHi = Math.max(candles[0].high, candles[1].high, candles[2].high);
+      usLo = Math.min(candles[0].low, candles[1].low, candles[2].low);
+      usConfIdx = 2;
+    }
   }
 
   // 3. Current Price Line
   const lastCandle = candles[candles.length - 1];
   const curPriceY = settings.showPriceLine ? priceToY(lastCandle.close) : null;
-  const curPriceCol = lastCandle.close >= lastCandle.open ? "#00D936" : "#EE3322";
+  const curPriceCol = isSplitMode ? "#ffffff" : lastCandle.close >= lastCandle.open ? "#00D936" : "#EE3322";
 
   // 4. Footprint Uniform Dynamic Step across visible bars
   const visFpBars = fpAllBars.filter((b) => b.x >= 0 && b.x <= plotRight);
@@ -325,10 +416,10 @@ export default function VolBubblesFpOverlay({
     const medRange = ranges.length > 0 ? medianOf(ranges) : winSpan / Math.max(1, visFpBars.length);
     const avgStep = medRange / 7;
     const screenStep = winSpan / 68;
-    gridStep = Math.max(0.01, Math.round(Math.max(avgStep, screenStep) / 0.01) * 0.01);
+    gridStep = isSplitMode ? niceStep(Math.max(avgStep, screenStep), 0.01) : Math.max(0.01, Math.round(Math.max(avgStep, screenStep) / 0.01) * 0.01);
   }
 
-  const showFpCells = settings.showFootprint && barPx >= 46;
+  const showFpCells = settings.showFootprint && (isSplitMode ? barPx >= 40 : barPx >= 46);
   const cellWidth = Math.max(30, Math.min(barPx * 0.88, 96));
   const compactCellText = cellWidth < 58;
   const cellFontSize = cellWidth < 48 ? "7.5px" : cellWidth < 60 ? "8.5px" : "9.5px";
@@ -360,12 +451,30 @@ export default function VolBubblesFpOverlay({
             stroke={curPriceCol}
             strokeWidth={1}
             strokeOpacity={0.85}
+            strokeDasharray={isSplitMode ? "2,3" : undefined}
           />
         )}
 
+        {/* London Open 15m High / Low */}
+        {ldnHi !== null && ldnLo !== null && ldnConfIdx !== null && (() => {
+          const xStart = Math.max(0, logicalToX(ldnConfIdx) ?? 0);
+          const yHi = priceToY(ldnHi);
+          const yLo = priceToY(ldnLo);
+          return (
+            <>
+              {yHi !== null && yHi >= 0 && yHi <= plotBottom && (
+                <line x1={xStart} y1={yHi} x2={plotRight} y2={yHi} stroke="#29B6F6" strokeWidth={2} />
+              )}
+              {yLo !== null && yLo >= 0 && yLo <= plotBottom && (
+                <line x1={xStart} y1={yLo} x2={plotRight} y2={yLo} stroke="#29B6F6" strokeWidth={2} />
+              )}
+            </>
+          );
+        })()}
+
         {/* US Open 15m High / Low */}
-        {usHi !== null && usLo !== null && (() => {
-          const xStart = Math.max(0, logicalToX(2) ?? 0);
+        {usHi !== null && usLo !== null && usConfIdx !== null && (() => {
+          const xStart = Math.max(0, logicalToX(usConfIdx) ?? 0);
           const yHi = priceToY(usHi);
           const yLo = priceToY(usLo);
           return (
@@ -420,12 +529,27 @@ export default function VolBubblesFpOverlay({
             );
           })}
 
-        {/* Footprint Left-Edge Open-to-Close Body Stripes */}
+        {/* Footprint Candles: Centered Slim Candle (Split Mode) or Left-Edge Stripe (Classic Mode) */}
         {settings.showFootprint &&
           visFpBars.map((fb) => {
             const yO = priceToY(fb.o);
             const yC = priceToY(fb.c);
+            const yH = priceToY(fb.h);
+            const yL = priceToY(fb.l);
             if (yO === null || yC === null) return null;
+            if (isSplitMode) {
+              const candleCol = fb.c > fb.o ? "#089981" : fb.c < fb.o ? "#F23645" : "#787B86";
+              const y1 = Math.abs(yC - yO) < 2 ? yC - 1.5 : yO;
+              const y2 = Math.abs(yC - yO) < 2 ? yC + 1.5 : yC;
+              return (
+                <React.Fragment key={`fp-candle-${fb.barIdx}`}>
+                  {yH !== null && yL !== null && (
+                    <line x1={fb.x} y1={yH} x2={fb.x} y2={yL} stroke={candleCol} strokeWidth={1} />
+                  )}
+                  <line x1={fb.x} y1={y1} x2={fb.x} y2={y2} stroke={candleCol} strokeWidth={5} strokeLinecap="butt" />
+                </React.Fragment>
+              );
+            }
             const stripeCol = fb.c >= fb.o ? "#00E639" : "#FF1E1E";
             const stripeX = showFpCells ? fb.x - cellWidth / 2 : fb.x - Math.max(2, barPx * 0.38);
             const y1 = Math.abs(yC - yO) < 2 ? yC - 1.5 : yO;
@@ -444,6 +568,27 @@ export default function VolBubblesFpOverlay({
             );
           })}
       </svg>
+
+      {/* London Open 15m Labels */}
+      {ldnHi !== null && ldnLo !== null && ldnConfIdx !== null && (() => {
+        const yHi = priceToY(ldnHi);
+        const yLo = priceToY(ldnLo);
+        const lPrefix = ldnIsFb ? "LDN/11:00" : "LDN";
+        return (
+          <>
+            {yHi !== null && yHi >= 8 && yHi <= plotBottom - 8 && (
+              <div style={{ position: "absolute", right: 70, top: yHi - 10, background: "rgba(41, 182, 246, 0.88)", color: "#0A0D14", fontSize: "10px", fontWeight: 700, fontFamily: "Consolas, monospace", padding: "1px 5px", borderRadius: "3px", whiteSpace: "nowrap" }}>
+                {lPrefix} H {ldnHi.toFixed(2)}
+              </div>
+            )}
+            {yLo !== null && yLo >= 8 && yLo <= plotBottom - 8 && (
+              <div style={{ position: "absolute", right: 70, top: yLo - 10, background: "rgba(41, 182, 246, 0.88)", color: "#0A0D14", fontSize: "10px", fontWeight: 700, fontFamily: "Consolas, monospace", padding: "1px 5px", borderRadius: "3px", whiteSpace: "nowrap" }}>
+                {lPrefix} L {ldnLo.toFixed(2)}
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* US Open 15m Labels */}
       {usHi !== null && usLo !== null && (() => {
@@ -622,20 +767,41 @@ export default function VolBubblesFpOverlay({
           let maxRowVol = 0;
           let maxRowDelta = 0;
           let pocIdx = 0;
+          let nonEmptyCount = 0;
+          const absDeltas: number[] = [];
           for (let r = 0; r < rCount; r++) {
             const tot = rowBuy[r] + rowSell[r];
             const dlt = Math.abs(rowBuy[r] - rowSell[r]);
+            if (tot > 0) nonEmptyCount++;
             if (tot > maxRowVol) {
               maxRowVol = tot;
               pocIdx = r;
             }
             if (dlt > maxRowDelta) maxRowDelta = dlt;
+            if (tot > 0) {
+              const dispD = Math.round(dlt / fpVolScale);
+              if (dispD > 0) absDeltas.push(dispD);
+            }
           }
+
+          let top3DltCut = 1e18;
+          if (absDeltas.length > 0) {
+            absDeltas.sort((a, b) => b - a);
+            top3DltCut = absDeltas[Math.min(2, absDeltas.length - 1)];
+          }
+          const avgRowVol = nonEmptyCount > 0 ? fb.totVol / nonEmptyCount : fb.totVol;
+          const minAggSideVol = avgRowVol * 1.45;
+          const minNetDelta = Math.max(fb.medBarVol * 0.06, avgRowVol * 0.85);
+          const hasIntrabar = Boolean(fb.ltfBars && fb.ltfBars.length > 0);
+          const sideW = Math.max(12, Math.min(Math.floor((barPx - 10) * 0.46), 56));
+          const drawnBars = visFpBars.length;
+          const splitFont = barPx < 52 || drawnBars > 12 || rCount > 14 ? "7.5px" : "9.5px";
 
           return Array.from({ length: rCount }).map((_, r) => {
             const bv = rowBuy[r];
             const sv = rowSell[r];
-            if (bv + sv <= 0) return null;
+            const tot = bv + sv;
+            if (tot <= 0) return null;
             const binBot = fpLow + r * rowH;
             const binTop = binBot + rowH;
             const yTop = priceToY(binTop);
@@ -644,11 +810,97 @@ export default function VolBubblesFpOverlay({
             const boxH = Math.max(10, Math.abs(yBot - yTop));
             const rowDelta = bv - sv;
             const isPoc = r === pocIdx;
-            // Only flag row-level 4x Bid/Ask imbalances when true intrabar data is present;
-            // with 5m OHLCV-only fallback, applying bar-level buyFrac to every row would falsely flood the whole candle.
-            const hasIntrabar = false;
-            const buyImb = hasIntrabar && (sv <= 0 ? bv > 0 : bv >= sv * 4.0);
-            const sellImb = hasIntrabar && (bv <= 0 ? sv > 0 : sv >= bv * 4.0);
+
+            if (isSplitMode) {
+              const prevSv = r > 0 ? rowSell[r - 1] : 0;
+              const nextBv = r < rCount - 1 ? rowBuy[r + 1] : 0;
+              const diagBuy = r > 0 && (prevSv <= 0 ? bv > 0 : bv >= prevSv * fpImbRatio);
+              const diagSell = r < rCount - 1 && (nextBv <= 0 ? sv > 0 : sv >= nextBv * fpImbRatio);
+              const buyImb = hasIntrabar && diagBuy && (sv <= 0 || bv >= sv * 2.5) && bv >= minAggSideVol && (bv - sv) >= minNetDelta;
+              const sellImb = hasIntrabar && diagSell && (bv <= 0 || sv >= bv * 2.5) && sv >= minAggSideVol && (sv - bv) >= minNetDelta;
+              const isImb = buyImb || sellImb;
+
+              const volInt = maxRowVol > 0 ? Math.min(1, tot / maxRowVol) : 0;
+              const dltInt = maxRowDelta > 0 ? Math.min(1, Math.abs(rowDelta) / maxRowDelta) : 0;
+              const scaledVol = tot / fpVolScale;
+              const scaledDlt = rowDelta / fpVolScale;
+
+              const isHvn = !isPoc && volInt >= 0.60;
+              const volBarW = isPoc ? sideW : isHvn ? Math.max(16, sideW * (0.45 + 0.45 * volInt)) : 0;
+              const volBg = isPoc ? "rgba(249, 115, 22, 0.55)" : isHvn ? "rgba(147, 51, 234, 0.55)" : "transparent";
+              const volTxtC = isPoc || isHvn ? "#ffffff" : "#A6B0C3";
+
+              const dispAbsDlt = Math.round(Math.abs(scaledDlt));
+              const isTop3Dlt = dispAbsDlt > 0 && dispAbsDlt >= top3DltCut;
+              const showDltBar = isTop3Dlt || isImb;
+              const dltBarW = showDltBar ? Math.max(16, sideW * (0.45 + 0.55 * dltInt)) : 0;
+              const dltBase = rowDelta > 0 ? lerpColor("#14532D", "#16A34A", dltInt) : rowDelta < 0 ? lerpColor("#7F1D1D", "#DC2626", dltInt) : "#000000";
+              const dltBg = buyImb
+                ? "rgba(0, 168, 70, 0.75)"
+                : sellImb
+                ? "rgba(217, 20, 20, 0.75)"
+                : showDltBar
+                ? dltBase.replace("rgb(", "rgba(").replace(")", ", 0.45)")
+                : "transparent";
+              const dltTxtC = isImb ? "#FFE600" : showDltBar ? "#ffffff" : rowDelta > 0 ? "#4ADE80" : rowDelta < 0 ? "#F87171" : "#8B95AB";
+              const dltTxt = (scaledDlt >= 0.5 ? "+" : "") + fmtVol(scaledDlt);
+              const rowTop = Math.min(yTop, yBot);
+
+              return (
+                <React.Fragment key={`fp-split-${fb.barIdx}-${r}`}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: fb.x - 4 - (volBarW > 0 ? volBarW : sideW),
+                      top: rowTop,
+                      width: volBarW > 0 ? volBarW : sideW,
+                      height: boxH,
+                      background: volBg,
+                      borderRadius: "2px",
+                      color: volTxtC,
+                      fontSize: boxH < 12 ? "7.5px" : splitFont,
+                      fontWeight: isPoc || isHvn ? 700 : 400,
+                      fontFamily: "Consolas, monospace",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      paddingRight: "3px",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {fmtVol(scaledVol)}
+                  </div>
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: fb.x + 4,
+                      top: rowTop,
+                      width: dltBarW > 0 ? dltBarW : sideW,
+                      height: boxH,
+                      background: dltBg,
+                      borderRadius: "2px",
+                      color: dltTxtC,
+                      fontSize: boxH < 12 ? "7.5px" : splitFont,
+                      fontWeight: isImb || isTop3Dlt ? 700 : 400,
+                      fontFamily: "Consolas, monospace",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-start",
+                      paddingLeft: "3px",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {dltTxt}
+                  </div>
+                </React.Fragment>
+              );
+            }
+
+            const isPocClassic = r === pocIdx;
+            const buyImb = hasIntrabar && (sv <= 0 ? bv > 0 : bv >= sv * fpImbRatio);
+            const sellImb = hasIntrabar && (bv <= 0 ? sv > 0 : sv >= bv * fpImbRatio);
             const isImb = buyImb || sellImb;
             const intensity = maxRowDelta > 0 ? Math.min(1, Math.abs(rowDelta) / maxRowDelta) : 0;
 
@@ -656,14 +908,14 @@ export default function VolBubblesFpOverlay({
               ? "#00A846"
               : sellImb
               ? "#D91414"
-              : isPoc
+              : isPocClassic
               ? rowDelta >= 0
                 ? "#0C217A"
                 : "#4A0E08"
               : rowDelta >= 0
               ? axiaBlueBg(intensity)
               : axiaRedBg(intensity);
-            const txtC = isImb || isPoc ? "#ffffff" : axiaContrastText(intensity);
+            const txtC = isImb || isPocClassic ? "#ffffff" : axiaContrastText(intensity);
             const cellLabel = compactCellText
               ? `${fmtVol(sv)}×${fmtVol(bv)}`
               : `${fmtVol(sv)} x ${fmtVol(bv)}`;
@@ -681,7 +933,7 @@ export default function VolBubblesFpOverlay({
                   border: `${isImb ? 2 : 1}px solid #000000`,
                   color: txtC,
                   fontSize: boxH < 13 ? "7.5px" : cellFontSize,
-                  fontWeight: isImb || isPoc ? 700 : 400,
+                  fontWeight: isImb || isPocClassic ? 700 : 400,
                   fontFamily: "Consolas, monospace",
                   display: "flex",
                   alignItems: "center",

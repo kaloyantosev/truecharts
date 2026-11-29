@@ -353,6 +353,31 @@ export default function BacktestChart({
     }
   }, [candlesData, visibleCount, levelsData, renderChartData]);
 
+  // Hide native candlestick bodies in split footprint mode so slim centered candles render cleanly
+  useEffect(() => {
+    if (!seriesRef.current) return;
+    const hideNative = fpSettings.fpMode === "split" && fpSettings.enabled && fpSettings.showFootprint;
+    seriesRef.current.applyOptions(
+      hideNative
+        ? {
+            upColor: "rgba(0,0,0,0)",
+            downColor: "rgba(0,0,0,0)",
+            borderUpColor: "rgba(0,0,0,0)",
+            borderDownColor: "rgba(0,0,0,0)",
+            wickUpColor: "rgba(0,0,0,0)",
+            wickDownColor: "rgba(0,0,0,0)",
+          }
+        : {
+            upColor: "#fbc02d",
+            downColor: "#f57c00",
+            borderUpColor: "#fbc02d",
+            borderDownColor: "#f57c00",
+            wickUpColor: "#fbc02d",
+            wickDownColor: "#f57c00",
+          }
+    );
+  }, [fpSettings.fpMode, fpSettings.enabled, fpSettings.showFootprint]);
+
   // Step controls (minimum 3 candles)
   const stepForward = useCallback(
     (step: number = 1) => {
@@ -1019,6 +1044,7 @@ export default function BacktestChart({
                 {[
                   { key: "showBubbles" as const, label: "Volume Bubbles" },
                   { key: "showRays" as const, label: "Top 3 S/R Rays" },
+                  { key: "showLondonOpen" as const, label: "London Open 15m H/L" },
                   { key: "showUsOpen" as const, label: "US Open 15m H/L" },
                   { key: "showPriceLine" as const, label: "Current Price Line" },
                   { key: "showFootprint" as const, label: "Axia Footprint" },
