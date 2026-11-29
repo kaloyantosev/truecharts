@@ -10,6 +10,7 @@ export interface BacktestCandle {
   close: number;
   volume: number;
   volMult?: number | null;
+  ltfBars?: [number, number, number, number, number, number][];
 }
 
 export interface VolBubblesFpSettings {
@@ -189,6 +190,7 @@ export default function VolBubblesFpOverlay({
     barDelta: number;
     cumDelta: number;
     x: number;
+    ltfBars?: [number, number, number, number, number, number][];
   }
 
   let sessionCumDelta = 0;
@@ -247,12 +249,28 @@ export default function VolBubblesFpOverlay({
       }
     }
 
-    // DeltaDay accumulation (Pine Script fallback when no LTF intrabar stream)
-    const bRange = c.high - c.low;
-    const bFrac = bRange > 0 ? (c.close - c.low) / bRange : c.close >= c.open ? 1.0 : 0.0;
-    const barBuyTot = (c.volume || 0) * bFrac;
-    const barSellTot = (c.volume || 0) * (1.0 - bFrac);
+    // DeltaDay accumulation: real 1m intrabar breakdown when ltfBars present, else Pine Script fallback
+    let barBuyTot = 0;
+    let barSellTot = 0;
+    if (c.ltfBars && c.ltfBars.length > 0) {
+      let prevIC = c.open;
+      for (const [, , ih, il, ic, iv] of c.ltfBars) {
+        if (iv > 0) {
+          const iR = ih - il;
+          const bFrc = iR > 0 ? (ic - il) / iR : ic > prevIC ? 1.0 : ic < prevIC ? 0.0 : 0.5;
+          barBuyTot += iv * bFrc;
+          barSellTot += iv * (1.0 - bFrc);
+          prevIC = ic;
+        }
+      }
+    } else {
+      const bRange = c.high - c.low;
+      const bFrac = bRange > 0 ? (c.close - c.low) / bRange : c.close >= c.open ? 1.0 : 0.0;
+      barBuyTot = (c.volume || 0) * bFrac;
+      barSellTot = (c.volume || 0) * (1.0 - bFrac);
+    }
     const barDelta = barBuyTot - barSellTot;
+    const barTotVol = c.ltfBars && c.ltfBars.length > 0 && barBuyTot + barSellTot > 0 ? barBuyTot + barSellTot : c.volume || 0;
     sessionCumDelta += barDelta;
 
     const x = logicalToX(i);
@@ -263,10 +281,11 @@ export default function VolBubblesFpOverlay({
         h: c.high,
         l: c.low,
         c: c.close,
-        totVol: c.volume || 0,
+        totVol: barTotVol,
         barDelta,
         cumDelta: sessionCumDelta,
         x,
+        ltfBars: c.ltfBars,
       });
     }
   }
@@ -516,31 +535,96 @@ export default function VolBubblesFpOverlay({
             rCount = Math.max(1, Math.ceil((fb.h - fpLow) / rowH - 1e-6));
           }
 
-          const buyFrac = fb.totVol > 0 ? Math.max(0, Math.min(1, (fb.totVol + fb.barDelta) * 0.5 / fb.totVol)) : 0.5;
-          const bodyBot = Math.min(fb.o, fb.c);
-          const bodyTop = Math.max(fb.o, fb.c);
-          const weights: number[] = [];
-          let weightSum = 0;
-          for (let r = 0; r < rCount; r++) {
-            const binMid = fpLow + (r + 0.5) * rowH;
-            const w = binMid >= bodyBot && binMid <= bodyTop ? 2.0 : 1.0;
-            weights.push(w);
-            weightSum += w;
+          const rowBuy: number[] = new Array(rCount).fill(0);
+          const rowSell: number[] = new Array(rCount).fill(0);
+
+          if (fb.ltfBars && fb.ltfBars.length > 0) {
+            let prevIClose = fb.o;
+            const fpTopBound = fpLow + rCount * rowH;
+            for (const [, io, ih, il, ic, iv] of fb.ltfBars) {
+              if (iv <= 0) continue;
+              const iRange = ih - il;
+              const buyFrac = iRange > 0 ? (ic - il) / iRange : ic > prevIClose ? 1.0 : ic < prevIClose ? 0.0 : 0.5;
+              const iBuy = iv * buyFrac;
+              const iSell = iv * (1.0 - buyFrac);
+              const iBull = ic >= io;
+              prevIClose = ic;
+
+              if (rCount === 1 || iRange <= 0) {
+                const bIdx = Math.max(0, Math.min(rCount - 1, Math.floor((ic - fpLow) / rowH)));
+                rowBuy[bIdx] += iBuy;
+                rowSell[bIdx] += iSell;
+              } else {
+                const cLo = Math.max(il, fpLow);
+                const cHi = Math.min(ih, fpTopBound);
+                const cSpan = cHi - cLo;
+                const bFrom = Math.max(0, Math.min(rCount - 1, Math.floor((cLo - fpLow) / rowH)));
+                const bTo = Math.max(0, Math.min(rCount - 1, Math.floor((cHi - fpLow) / rowH)));
+                if (cSpan <= 0) {
+                  rowBuy[bFrom] += iBuy;
+                  rowSell[bFrom] += iSell;
+                } else {
+                  const iBodyLo = Math.min(io, ic);
+                  const iBodyHi = Math.max(io, ic);
+                  const iMid = (cLo + cHi) * 0.5;
+                  let wBuySum = 0;
+                  let wSellSum = 0;
+                  for (let b = bFrom; b <= bTo; b++) {
+                    const binBot = fpLow + b * rowH;
+                    const binTop = binBot + rowH;
+                    const ov = Math.max(0, Math.min(cHi, binTop) - Math.max(cLo, binBot));
+                    if (ov > 0) {
+                      const bMid = (binBot + binTop) * 0.5;
+                      const bodyW = bMid >= iBodyLo && bMid <= iBodyHi ? 2.0 : 1.0;
+                      const buyT = iBull ? (bMid >= iMid ? 1.35 : 0.65) : bMid >= iMid ? 1.15 : 0.85;
+                      const sellT = iBull ? (bMid <= iMid ? 1.15 : 0.85) : bMid <= iMid ? 1.35 : 0.65;
+                      wBuySum += ov * bodyW * buyT;
+                      wSellSum += ov * bodyW * sellT;
+                    }
+                  }
+                  if (wBuySum > 0 && wSellSum > 0) {
+                    for (let b = bFrom; b <= bTo; b++) {
+                      const binBot = fpLow + b * rowH;
+                      const binTop = binBot + rowH;
+                      const ov = Math.max(0, Math.min(cHi, binTop) - Math.max(cLo, binBot));
+                      if (ov > 0) {
+                        const bMid = (binBot + binTop) * 0.5;
+                        const bodyW = bMid >= iBodyLo && bMid <= iBodyHi ? 2.0 : 1.0;
+                        const buyT = iBull ? (bMid >= iMid ? 1.35 : 0.65) : bMid >= iMid ? 1.15 : 0.85;
+                        const sellT = iBull ? (bMid <= iMid ? 1.15 : 0.85) : bMid <= iMid ? 1.35 : 0.65;
+                        rowBuy[b] += iBuy * ((ov * bodyW * buyT) / wBuySum);
+                        rowSell[b] += iSell * ((ov * bodyW * sellT) / wSellSum);
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } else {
+            const buyFrac = fb.totVol > 0 ? Math.max(0, Math.min(1, ((fb.totVol + fb.barDelta) * 0.5) / fb.totVol)) : 0.5;
+            const bodyBot = Math.min(fb.o, fb.c);
+            const bodyTop = Math.max(fb.o, fb.c);
+            const weights: number[] = [];
+            let weightSum = 0;
+            for (let r = 0; r < rCount; r++) {
+              const binMid = fpLow + (r + 0.5) * rowH;
+              const w = binMid >= bodyBot && binMid <= bodyTop ? 2.0 : 1.0;
+              weights.push(w);
+              weightSum += w;
+            }
+            for (let r = 0; r < rCount; r++) {
+              const rv = fb.totVol * (weights[r] / (weightSum || 1));
+              rowBuy[r] = rv * buyFrac;
+              rowSell[r] = rv * (1 - buyFrac);
+            }
           }
 
           let maxRowVol = 0;
           let maxRowDelta = 0;
           let pocIdx = 0;
-          const rowBuy: number[] = [];
-          const rowSell: number[] = [];
           for (let r = 0; r < rCount; r++) {
-            const rv = fb.totVol * (weights[r] / (weightSum || 1));
-            const bv = rv * buyFrac;
-            const sv = rv * (1 - buyFrac);
-            rowBuy.push(bv);
-            rowSell.push(sv);
-            const tot = bv + sv;
-            const dlt = Math.abs(bv - sv);
+            const tot = rowBuy[r] + rowSell[r];
+            const dlt = Math.abs(rowBuy[r] - rowSell[r]);
             if (tot > maxRowVol) {
               maxRowVol = tot;
               pocIdx = r;
