@@ -21,6 +21,28 @@ const cssVar = (name: string, fallback: string) =>
   (typeof window !== "undefined" && getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || fallback;
 
 
+const DEFAULT_CANDLE_OPTS = {
+  upColor: "#fbc02d",
+  downColor: "#f57c00",
+  borderVisible: true,
+  wickVisible: true,
+  borderUpColor: "#fbc02d",
+  borderDownColor: "#f57c00",
+  wickUpColor: "#fbc02d",
+  wickDownColor: "#f57c00",
+};
+
+const TRANSPARENT_CANDLE_OPTS = {
+  upColor: "rgba(0,0,0,0)",
+  downColor: "rgba(0,0,0,0)",
+  borderVisible: false,
+  wickVisible: false,
+  borderUpColor: "rgba(0,0,0,0)",
+  borderDownColor: "rgba(0,0,0,0)",
+  wickUpColor: "rgba(0,0,0,0)",
+  wickDownColor: "rgba(0,0,0,0)",
+};
+
 interface PriceLevel {
   price: number;
   title: string;
@@ -95,6 +117,9 @@ export default function BacktestChart({
     ...defaultFpSettings,
   });
   const [showFpMenu, setShowFpMenu] = useState<boolean>(false);
+  const hideNativeCandles = fpSettings.fpMode === "split" && fpSettings.enabled && fpSettings.showFootprint;
+  const hideNativeRef = useRef<boolean>(hideNativeCandles);
+  hideNativeRef.current = hideNativeCandles;
 
   // Lot Size & Contract Multiplier: 0.10 lot for SPY, 0.05 lot for QQQ
   const [lotSize, setLotSize] = useState<number>(ticker === "SPY" ? 0.10 : 0.05);
@@ -304,14 +329,10 @@ export default function BacktestChart({
       autoSize: true,
     });
 
-    const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: "#fbc02d",
-      downColor: "#f57c00",
-      borderUpColor: "#fbc02d",
-      borderDownColor: "#f57c00",
-      wickUpColor: "#fbc02d",
-      wickDownColor: "#f57c00",
-    });
+    const candleSeries = chart.addSeries(
+      CandlestickSeries,
+      hideNativeRef.current ? TRANSPARENT_CANDLE_OPTS : DEFAULT_CANDLE_OPTS
+    );
 
     chartRef.current = chart;
     seriesRef.current = candleSeries;
@@ -356,27 +377,8 @@ export default function BacktestChart({
   // Hide native candlestick bodies in split footprint mode so slim centered candles render cleanly
   useEffect(() => {
     if (!seriesRef.current) return;
-    const hideNative = fpSettings.fpMode === "split" && fpSettings.enabled && fpSettings.showFootprint;
-    seriesRef.current.applyOptions(
-      hideNative
-        ? {
-            upColor: "rgba(0,0,0,0)",
-            downColor: "rgba(0,0,0,0)",
-            borderUpColor: "rgba(0,0,0,0)",
-            borderDownColor: "rgba(0,0,0,0)",
-            wickUpColor: "rgba(0,0,0,0)",
-            wickDownColor: "rgba(0,0,0,0)",
-          }
-        : {
-            upColor: "#fbc02d",
-            downColor: "#f57c00",
-            borderUpColor: "#fbc02d",
-            borderDownColor: "#f57c00",
-            wickUpColor: "#fbc02d",
-            wickDownColor: "#f57c00",
-          }
-    );
-  }, [fpSettings.fpMode, fpSettings.enabled, fpSettings.showFootprint]);
+    seriesRef.current.applyOptions(hideNativeCandles ? TRANSPARENT_CANDLE_OPTS : DEFAULT_CANDLE_OPTS);
+  }, [hideNativeCandles, isBlindMode]);
 
   // Step controls (minimum 3 candles)
   const stepForward = useCallback(
