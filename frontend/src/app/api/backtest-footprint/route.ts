@@ -2,6 +2,85 @@ import { NextRequest, NextResponse } from "next/server";
 import spyData from "@/data/backtest-footprint/SPY.json";
 import qqqData from "@/data/backtest-footprint/QQQ.json";
 
+const nyFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const bgFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Sofia",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const ldnFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/London",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+function getTzMinutes(ts: number, fmt: Intl.DateTimeFormat): number {
+  const parts = fmt.formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
+  const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
+  const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
+  return h * 60 + m;
+}
+
+function extractLondonOpen(d: any): { hi: number; lo: number; label: string } | null {
+  if (!d) return null;
+  if (d.londonOpen && Number.isFinite(d.londonOpen.hi) && Number.isFinite(d.londonOpen.lo)) {
+    return d.londonOpen;
+  }
+  const c1 = d.candles?.["1m"] || [];
+  const c5 = d.candles?.["5m"] || [];
+  const src = c1.length > 0 ? c1 : c5;
+  if (src.length === 0) return null;
+  // Fast skip: if the first bar of the day is already after 11:15 BG and 08:15 London, no London Open bar exists
+  const firstTs = Array.isArray(src[0]) ? src[0][0] : src[0].time;
+  if (getTzMinutes(firstTs, bgFmt) >= 11 * 60 + 15 && getTzMinutes(firstTs, ldnFmt) >= 8 * 60 + 15) {
+    return null;
+  }
+  let ldnHi = -Infinity;
+  let ldnLo = Infinity;
+  let usedPrimary = false;
+  for (const b of src) {
+    const ts = Array.isArray(b) ? b[0] : b.time;
+    const ldnMin = getTzMinutes(ts, ldnFmt);
+    const bgMin = getTzMinutes(ts, bgFmt);
+    const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
+    const inFallback = !usedPrimary && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
+    if (inPrimary || inFallback) {
+      if (inPrimary && !usedPrimary) {
+        ldnHi = -Infinity;
+        ldnLo = Infinity;
+        usedPrimary = true;
+      }
+      ldnHi = Math.max(ldnHi, Number(b[2]));
+      ldnLo = Math.min(ldnLo, Number(b[3]));
+    }
+  }
+  return Number.isFinite(ldnHi) && Number.isFinite(ldnLo)
+    ? { hi: ldnHi, lo: ldnLo, label: usedPrimary ? "LDN" : "LDN/11:00" }
+    : null;
+}
+
+const VALID_DATES: string[] = (spyData.available_dates || []).filter((dt) => {
+  const spyDay = (spyData.days as Record<string, any>)[dt];
+  const qqqDay = (qqqData.days as Record<string, any>)[dt];
+  return Boolean(extractLondonOpen(spyDay) && extractLondonOpen(qqqDay));
+});
+
+const medianOf = (arr: number[]) => {
+  if (arr.length === 0) return NaN;
+  const sorted = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
+};
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -9,59 +88,10 @@ export async function GET(req: NextRequest) {
     const timeframe = (searchParams.get("timeframe") || "5m").toLowerCase();
     const requestedDate = searchParams.get("date") || "";
 
-    const getTzMinutes = (ts: number, timeZone: string) => {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
-      const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
-      const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
-      return h * 60 + m;
-    };
-
-    const extractLondonOpen = (d: any): { hi: number; lo: number; label: string } | null => {
-      if (!d) return null;
-      if (d.londonOpen && Number.isFinite(d.londonOpen.hi) && Number.isFinite(d.londonOpen.lo)) {
-        return d.londonOpen;
-      }
-      const c1 = d.candles?.["1m"] || [];
-      const c5 = d.candles?.["5m"] || [];
-      const src = c1.length > 0 ? c1 : c5;
-      let ldnHi = -Infinity;
-      let ldnLo = Infinity;
-      let usedPrimary = false;
-      for (const b of src) {
-        const ts = Array.isArray(b) ? b[0] : b.time;
-        const ldnMin = getTzMinutes(ts, "Europe/London");
-        const bgMin = getTzMinutes(ts, "Europe/Sofia");
-        const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
-        const inFallback = !usedPrimary && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
-        if (inPrimary || inFallback) {
-          if (inPrimary && !usedPrimary) {
-            ldnHi = -Infinity;
-            ldnLo = Infinity;
-            usedPrimary = true;
-          }
-          ldnHi = Math.max(ldnHi, Number(b[2]));
-          ldnLo = Math.min(ldnLo, Number(b[3]));
-        }
-      }
-      return Number.isFinite(ldnHi) && Number.isFinite(ldnLo)
-        ? { hi: ldnHi, lo: ldnLo, label: usedPrimary ? "LDN" : "LDN/11:00" }
-        : null;
-    };
-
     const dataset = ticker === "QQQ" ? qqqData : spyData;
-    const rawAvailableDates = dataset.available_dates || [];
-    const availableDates = rawAvailableDates.filter((dt) => {
-      const spyDay = (spyData.days as Record<string, any>)[dt];
-      const qqqDay = (qqqData.days as Record<string, any>)[dt];
-      return Boolean(extractLondonOpen(spyDay) && extractLondonOpen(qqqDay));
-    });
+    const availableDates = VALID_DATES;
 
-    if (!availableDates || availableDates.length === 0) {
+    if (availableDates.length === 0) {
       return NextResponse.json({ error: "No historical dates available" }, { status: 404 });
     }
 
@@ -77,14 +107,12 @@ export async function GET(req: NextRequest) {
     const validTimeframe = ["1m", "5m", "15m"].includes(timeframe) ? timeframe : "5m";
     const barSec = validTimeframe === "15m" ? 900 : validTimeframe === "1m" ? 60 : 300;
     const isRth = (ts: number) => {
-      const mins = getTzMinutes(ts, "America/New_York");
+      const mins = getTzMinutes(ts, nyFmt);
       return mins >= 9 * 60 + 30 && mins < 16 * 60;
     };
     const allTfCandles = dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || [];
     const all1mCandles = dayData.candles?.["1m"] || [];
 
-    // Invisibly compute London Open 15m H/L (08:00-08:15 Europe/London or 11:00-11:15 Europe/Sofia)
-    // and pre-RTH cumulative delta (11:00 BG -> 09:30 ET) before slicing chart to RTH 16:30 BG
     const londonOpen = extractLondonOpen(dayData);
     const preSrc = all1mCandles.length > 0 ? all1mCandles : allTfCandles;
 
@@ -92,8 +120,8 @@ export async function GET(req: NextRequest) {
     let prevPreClose: number | null = null;
     for (const b of preSrc) {
       const ts = Array.isArray(b) ? b[0] : b.time;
-      const bgMin = getTzMinutes(ts, "Europe/Sofia");
-      const nyMin = getTzMinutes(ts, "America/New_York");
+      const bgMin = getTzMinutes(ts, bgFmt);
+      const nyMin = getTzMinutes(ts, nyFmt);
       if (bgMin >= 11 * 60 && nyMin < 9 * 60 + 30) {
         const ih = Number(b[2]);
         const il = Number(b[3]);
@@ -122,19 +150,7 @@ export async function GET(req: NextRequest) {
     const rawCandles = filterRth(allTfCandles);
     const rawLtf = filterRth(all1mCandles);
 
-    const slotFormatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const getSlotKey = (ts: number) => slotFormatter.format(new Date(ts > 1e11 ? ts : ts * 1000));
-    const medianOf = (arr: number[]) => {
-      if (arr.length === 0) return NaN;
-      const sorted = [...arr].sort((a, b) => a - b);
-      const mid = Math.floor(sorted.length / 2);
-      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
-    };
+    const getSlotKey = (ts: number) => nyFmt.format(new Date(ts > 1e11 ? ts : ts * 1000));
 
     // 15-session time-of-day volume baseline (matching Pine Script sessionsLookback = 15)
     const dateIdx = availableDates.indexOf(selectedDate);
@@ -160,7 +176,6 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Index 1m intrabars for fast slice attachment to each 5m/15m candle
     let ltfPtr = 0;
     const candles = rawCandles.map((b: any) => {
       const c = {
