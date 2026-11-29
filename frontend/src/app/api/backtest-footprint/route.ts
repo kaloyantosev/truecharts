@@ -9,8 +9,57 @@ export async function GET(req: NextRequest) {
     const timeframe = (searchParams.get("timeframe") || "5m").toLowerCase();
     const requestedDate = searchParams.get("date") || "";
 
+    const getTzMinutes = (ts: number, timeZone: string) => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
+      const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
+      const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
+      return h * 60 + m;
+    };
+
+    const extractLondonOpen = (d: any): { hi: number; lo: number; label: string } | null => {
+      if (!d) return null;
+      if (d.londonOpen && Number.isFinite(d.londonOpen.hi) && Number.isFinite(d.londonOpen.lo)) {
+        return d.londonOpen;
+      }
+      const c1 = d.candles?.["1m"] || [];
+      const c5 = d.candles?.["5m"] || [];
+      const src = c1.length > 0 ? c1 : c5;
+      let ldnHi = -Infinity;
+      let ldnLo = Infinity;
+      let usedPrimary = false;
+      for (const b of src) {
+        const ts = Array.isArray(b) ? b[0] : b.time;
+        const ldnMin = getTzMinutes(ts, "Europe/London");
+        const bgMin = getTzMinutes(ts, "Europe/Sofia");
+        const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
+        const inFallback = !usedPrimary && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
+        if (inPrimary || inFallback) {
+          if (inPrimary && !usedPrimary) {
+            ldnHi = -Infinity;
+            ldnLo = Infinity;
+            usedPrimary = true;
+          }
+          ldnHi = Math.max(ldnHi, Number(b[2]));
+          ldnLo = Math.min(ldnLo, Number(b[3]));
+        }
+      }
+      return Number.isFinite(ldnHi) && Number.isFinite(ldnLo)
+        ? { hi: ldnHi, lo: ldnLo, label: usedPrimary ? "LDN" : "LDN/11:00" }
+        : null;
+    };
+
     const dataset = ticker === "QQQ" ? qqqData : spyData;
-    const availableDates = dataset.available_dates;
+    const rawAvailableDates = dataset.available_dates || [];
+    const availableDates = rawAvailableDates.filter((dt) => {
+      const spyDay = (spyData.days as Record<string, any>)[dt];
+      const qqqDay = (qqqData.days as Record<string, any>)[dt];
+      return Boolean(extractLondonOpen(spyDay) && extractLondonOpen(qqqDay));
+    });
 
     if (!availableDates || availableDates.length === 0) {
       return NextResponse.json({ error: "No historical dates available" }, { status: 404 });
@@ -27,17 +76,6 @@ export async function GET(req: NextRequest) {
 
     const validTimeframe = ["1m", "5m", "15m"].includes(timeframe) ? timeframe : "5m";
     const barSec = validTimeframe === "15m" ? 900 : validTimeframe === "1m" ? 60 : 300;
-    const getTzMinutes = (ts: number, timeZone: string) => {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).formatToParts(new Date(ts > 1e11 ? ts : ts * 1000));
-      const h = Number(parts.find((p) => p.type === "hour")?.value || 0);
-      const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
-      return h * 60 + m;
-    };
     const isRth = (ts: number) => {
       const mins = getTzMinutes(ts, "America/New_York");
       return mins >= 9 * 60 + 30 && mins < 16 * 60;
@@ -47,32 +85,8 @@ export async function GET(req: NextRequest) {
 
     // Invisibly compute London Open 15m H/L (08:00-08:15 Europe/London or 11:00-11:15 Europe/Sofia)
     // and pre-RTH cumulative delta (11:00 BG -> 09:30 ET) before slicing chart to RTH 16:30 BG
-    let londonOpen: { hi: number; lo: number; label: string } | null = dayData.londonOpen ?? null;
+    const londonOpen = extractLondonOpen(dayData);
     const preSrc = all1mCandles.length > 0 ? all1mCandles : allTfCandles;
-    if (!londonOpen) {
-      let ldnHi = -Infinity;
-      let ldnLo = Infinity;
-      let usedPrimary = false;
-      for (const b of preSrc) {
-        const ts = Array.isArray(b) ? b[0] : b.time;
-        const ldnMin = getTzMinutes(ts, "Europe/London");
-        const bgMin = getTzMinutes(ts, "Europe/Sofia");
-        const inPrimary = ldnMin >= 8 * 60 && ldnMin < 8 * 60 + 15;
-        const inFallback = !usedPrimary && bgMin >= 11 * 60 && bgMin < 11 * 60 + 15;
-        if (inPrimary || inFallback) {
-          if (inPrimary && !usedPrimary) {
-            ldnHi = -Infinity;
-            ldnLo = Infinity;
-            usedPrimary = true;
-          }
-          ldnHi = Math.max(ldnHi, Number(b[2]));
-          ldnLo = Math.min(ldnLo, Number(b[3]));
-        }
-      }
-      if (Number.isFinite(ldnHi) && Number.isFinite(ldnLo)) {
-        londonOpen = { hi: ldnHi, lo: ldnLo, label: usedPrimary ? "LDN" : "LDN/11:00" };
-      }
-    }
 
     let preMarketDelta = 0;
     let prevPreClose: number | null = null;

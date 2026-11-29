@@ -579,20 +579,46 @@ export default function VolBubblesFpOverlay({
           })}
       </svg>
 
-      {/* London Open 15m Labels */}
+      {/* London Open 15m Labels (in-range pill or pinned edge indicator when outside vertical viewport) */}
       {ldnHi !== null && ldnLo !== null && ldnConfIdx !== null && (() => {
         const yHi = priceToY(ldnHi);
         const yLo = priceToY(ldnLo);
         const lPrefix = ldnLabel;
+        const pillStyle = (topPx: number): React.CSSProperties => ({
+          position: "absolute",
+          right: 70,
+          top: topPx,
+          background: "rgba(41, 182, 246, 0.88)",
+          color: "#0A0D14",
+          fontSize: "10px",
+          fontWeight: 700,
+          fontFamily: "Consolas, monospace",
+          padding: "1px 5px",
+          borderRadius: "3px",
+          whiteSpace: "nowrap",
+        });
+        const hiInRange = yHi !== null && yHi >= 8 && yHi <= plotBottom - 8;
+        const loInRange = yLo !== null && yLo >= 8 && yLo <= plotBottom - 8;
+        const safeBot = settings.showFpbs && visFpBars.length > 0 && fpbsTop > 40 ? fpbsTop - 18 : plotBottom - 22;
         return (
           <>
-            {yHi !== null && yHi >= 8 && yHi <= plotBottom - 8 && (
-              <div style={{ position: "absolute", right: 70, top: yHi - 10, background: "rgba(41, 182, 246, 0.88)", color: "#0A0D14", fontSize: "10px", fontWeight: 700, fontFamily: "Consolas, monospace", padding: "1px 5px", borderRadius: "3px", whiteSpace: "nowrap" }}>
+            {yHi !== null && (
+              <div style={pillStyle(hiInRange ? yHi - 10 : yHi < 8 ? 6 : safeBot)}>
+                {hiInRange ? "" : yHi < 8 ? "▲ " : "▼ "}
                 {lPrefix} H {ldnHi.toFixed(2)}
               </div>
             )}
-            {yLo !== null && yLo >= 8 && yLo <= plotBottom - 8 && (
-              <div style={{ position: "absolute", right: 70, top: yLo - 10, background: "rgba(41, 182, 246, 0.88)", color: "#0A0D14", fontSize: "10px", fontWeight: 700, fontFamily: "Consolas, monospace", padding: "1px 5px", borderRadius: "3px", whiteSpace: "nowrap" }}>
+            {yLo !== null && (
+              <div
+                style={pillStyle(
+                  loInRange
+                    ? yLo - 10
+                    : yLo < 8
+                    ? (!hiInRange && yHi !== null && yHi < 8 ? 24 : 6)
+                    : (!hiInRange && yHi !== null && yHi > plotBottom - 8 ? safeBot - 18 : safeBot)
+                )}
+              >
+                {loInRange ? "" : yLo < 8 ? "▲ " : "▼ "}
                 {lPrefix} L {ldnLo.toFixed(2)}
               </div>
             )}
