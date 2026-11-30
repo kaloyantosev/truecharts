@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import spyData from "@/data/backtest-footprint/SPY.json";
 import qqqData from "@/data/backtest-footprint/QQQ.json";
@@ -39,7 +41,6 @@ function extractLondonOpen(d: any): { hi: number; lo: number; label: string } | 
   const c5 = d.candles?.["5m"] || [];
   const src = c1.length > 0 ? c1 : c5;
   if (src.length === 0) return null;
-  // Fast skip: if the first bar of the day is already after 11:15 BG and 08:15 London, no London Open bar exists
   const firstTs = Array.isArray(src[0]) ? src[0][0] : src[0].time;
   if (getTzMinutes(firstTs, bgFmt) >= 11 * 60 + 15 && getTzMinutes(firstTs, ldnFmt) >= 8 * 60 + 15) {
     return null;
@@ -68,7 +69,7 @@ function extractLondonOpen(d: any): { hi: number; lo: number; label: string } | 
     : null;
 }
 
-const VALID_DATES: string[] = (spyData.available_dates || []).filter((dt) => {
+const FALLBACK_VALID_DATES: string[] = (spyData.available_dates || []).filter((dt) => {
   const spyDay = (spyData.days as Record<string, any>)[dt];
   const qqqDay = (qqqData.days as Record<string, any>)[dt];
   return Boolean(extractLondonOpen(spyDay) && extractLondonOpen(qqqDay));
@@ -134,28 +135,28 @@ function unpackDom(rawDom: any, spot: number) {
   };
 }
 
+// Read static per-month 5-year SIP files from public/data/backtest-footprint (fs locally, CDN fetch on Vercel)
+async function readPublicJson(relPath: string, origin: string): Promise<any | null> {
+  try {
+    const localPath = path.join(process.cwd(), "public", "data", "backtest-footprint", relPath);
+    if (fs.existsSync(localPath)) {
+      return JSON.parse(fs.readFileSync(localPath, "utf-8"));
+    }
+  } catch {}
+  try {
+    const res = await fetch(`${origin}/data/backtest-footprint/${relPath}`, { cache: "force-cache" });
+    if (res.ok) return await res.json();
+  } catch {}
+  return null;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const ticker = (searchParams.get("ticker") || "SPY").toUpperCase().trim();
     const timeframe = (searchParams.get("timeframe") || "5m").toLowerCase();
     const requestedDate = searchParams.get("date") || "";
-
-    const dataset = ticker === "QQQ" ? qqqData : spyData;
-    const availableDates = VALID_DATES;
-
-    if (availableDates.length === 0) {
-      return NextResponse.json({ error: "No historical dates available" }, { status: 404 });
-    }
-
-    const selectedDate = availableDates.includes(requestedDate)
-      ? requestedDate
-      : availableDates[availableDates.length - 1];
-
-    const dayData = (dataset.days as Record<string, any>)[selectedDate];
-    if (!dayData) {
-      return NextResponse.json({ error: `No data for date: ${selectedDate}` }, { status: 404 });
-    }
+    const origin = req.nextUrl.origin;
 
     const validTimeframe = ["1m", "5m", "15m"].includes(timeframe) ? timeframe : "5m";
     const barSec = validTimeframe === "15m" ? 900 : validTimeframe === "1m" ? 60 : 300;
@@ -163,46 +164,91 @@ export async function GET(req: NextRequest) {
       const mins = getTzMinutes(ts, nyFmt);
       return mins >= 9 * 60 + 30 && mins < 16 * 60;
     };
-    const allTfCandles = dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || [];
-    const all1mCandles = dayData.candles?.["1m"] || [];
-
-    const londonOpen = extractLondonOpen(dayData);
-    const preSrc = all1mCandles.length > 0 ? all1mCandles : allTfCandles;
-
-    let preMarketDelta = 0;
-    let prevPreClose: number | null = null;
-    for (const b of preSrc) {
-      const ts = Array.isArray(b) ? b[0] : b.time;
-      const bgMin = getTzMinutes(ts, bgFmt);
-      const nyMin = getTzMinutes(ts, nyFmt);
-      if (bgMin >= 11 * 60 && nyMin < 9 * 60 + 30) {
-        const ih = Number(b[2]);
-        const il = Number(b[3]);
-        const ic = Number(b[4]);
-        const iv = Number(b[5]) || 0;
-        if (iv > 0) {
-          const iR = ih - il;
-          const bFrc =
-            iR > 0
-              ? (ic - il) / iR
-              : prevPreClose !== null && ic > prevPreClose
-              ? 1.0
-              : prevPreClose !== null && ic < prevPreClose
-              ? 0.0
-              : 0.5;
-          preMarketDelta += iv * bFrc - iv * (1.0 - bFrc);
-        }
-        prevPreClose = ic;
-      }
-    }
-
     const filterRth = (arr: any[]) => {
       const rth = arr.filter((b: any) => isRth(Array.isArray(b) ? b[0] : b.time));
       return rth.length > 0 ? rth : arr;
     };
+
+    // Prefer 5-year per-month SIP archive in public/data/backtest-footprint when present
+    const indexJson = await readPublicJson("index.json", origin);
+    let availableDates: string[] = [];
+    let selectedDate = "";
+    let dayData: any = null;
+    const priorDaysMap: Record<string, any> = {};
+
+    if (indexJson && Array.isArray(indexJson.available_dates) && indexJson.available_dates.length > 0) {
+      availableDates = indexJson.available_dates;
+      selectedDate = availableDates.includes(requestedDate)
+        ? requestedDate
+        : availableDates[availableDates.length - 1];
+
+      const dateIdx = availableDates.indexOf(selectedDate);
+      const lookbackStart = Math.max(0, dateIdx - 15);
+      const neededMonths = new Set<string>([selectedDate.slice(0, 7)]);
+      for (let di = lookbackStart; di < dateIdx; di++) {
+        neededMonths.add(availableDates[di].slice(0, 7));
+      }
+
+      const monthResults = await Promise.all(
+        Array.from(neededMonths).map((ym) => readPublicJson(`${ticker}/${ym}.json`, origin))
+      );
+      for (const m of monthResults) {
+        if (m && m.days) Object.assign(priorDaysMap, m.days);
+      }
+      dayData = priorDaysMap[selectedDate];
+    } else {
+      const dataset = ticker === "QQQ" ? qqqData : spyData;
+      availableDates = FALLBACK_VALID_DATES;
+      if (availableDates.length === 0) {
+        return NextResponse.json({ error: "No historical dates available" }, { status: 404 });
+      }
+      selectedDate = availableDates.includes(requestedDate)
+        ? requestedDate
+        : availableDates[availableDates.length - 1];
+      dayData = (dataset.days as Record<string, any>)[selectedDate];
+      Object.assign(priorDaysMap, dataset.days);
+    }
+
+    if (!dayData) {
+      return NextResponse.json({ error: `No data for date: ${selectedDate}` }, { status: 404 });
+    }
+
+    const allTfCandles = dayData.candles?.[validTimeframe] || dayData.candles?.["5m"] || [];
+    const all1mCandles = dayData.candles?.["1m"] || [];
+    const londonOpen = extractLondonOpen(dayData);
+
+    let preMarketDelta = typeof dayData.preMarketDelta === "number" ? dayData.preMarketDelta : 0;
+    if (typeof dayData.preMarketDelta !== "number") {
+      const preSrc = all1mCandles.length > 0 ? all1mCandles : allTfCandles;
+      let prevPreClose: number | null = null;
+      for (const b of preSrc) {
+        const ts = Array.isArray(b) ? b[0] : b.time;
+        const bgMin = getTzMinutes(ts, bgFmt);
+        const nyMin = getTzMinutes(ts, nyFmt);
+        if (bgMin >= 11 * 60 && nyMin < 9 * 60 + 30) {
+          const ih = Number(b[2]);
+          const il = Number(b[3]);
+          const ic = Number(b[4]);
+          const iv = Number(b[5]) || 0;
+          if (iv > 0) {
+            const iR = ih - il;
+            const bFrc =
+              iR > 0
+                ? (ic - il) / iR
+                : prevPreClose !== null && ic > prevPreClose
+                ? 1.0
+                : prevPreClose !== null && ic < prevPreClose
+                ? 0.0
+                : 0.5;
+            preMarketDelta += iv * bFrc - iv * (1.0 - bFrc);
+          }
+          prevPreClose = ic;
+        }
+      }
+    }
+
     const rawCandles = filterRth(allTfCandles);
     const rawLtf = filterRth(all1mCandles);
-
     const getSlotKey = (ts: number) => nyFmt.format(new Date(ts > 1e11 ? ts : ts * 1000));
 
     // 15-session time-of-day volume baseline (matching Pine Script sessionsLookback = 15)
@@ -212,7 +258,7 @@ export async function GET(req: NextRequest) {
     const recentVols: number[] = [];
 
     for (let di = lookbackStart; di < dateIdx; di++) {
-      const prevDay = (dataset.days as Record<string, any>)[availableDates[di]];
+      const prevDay = priorDaysMap[availableDates[di]];
       if (!prevDay) continue;
       const prevRaw = filterRth(prevDay.candles?.[validTimeframe] || prevDay.candles?.["5m"] || []);
       for (const b of prevRaw) {
@@ -283,7 +329,7 @@ export async function GET(req: NextRequest) {
       preMarketDelta,
       candles,
       summary: {
-        sessionHours: "09:30 - 16:00 US Eastern (Alpaca IEX)",
+        sessionHours: "09:30 - 16:00 US Eastern",
         sofiaHours: "16:30 - 23:00 Europe/Sofia",
         snapshotTime: "09:40 US Eastern",
         totalCandles: candles.length,
