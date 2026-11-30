@@ -81,6 +81,59 @@ const medianOf = (arr: number[]) => {
   return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
 };
 
+function unpackDom(rawDom: any, spot: number) {
+  if (!rawDom) return { "0dte": [], weekly: [] };
+  const unpackList = (list: any[], isWeekly: boolean) => {
+    if (!Array.isArray(list) || list.length === 0) return [];
+    if (!Array.isArray(list[0])) return list;
+    let maxC = 1;
+    let maxP = 1;
+    for (const row of list) {
+      const pOi = Number(row[1]) || 0;
+      const cOi = Number(row[2]) || 0;
+      if (pOi > maxP) maxP = pOi;
+      if (cOi > maxC) maxC = cOi;
+    }
+    let closestStrike = Number(list[0][0]);
+    let minDiff = Math.abs(closestStrike - spot);
+    for (const row of list) {
+      const st = Number(row[0]);
+      const diff = Math.abs(st - spot);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestStrike = st;
+      }
+    }
+    return list.map((row: any[]) => {
+      const strike = Number(row[0]);
+      const put_oi = Number(row[1]) || 0;
+      const call_oi = Number(row[2]) || 0;
+      const put_0dte_oi = row[3] !== undefined ? Number(row[3]) : isWeekly ? 0 : put_oi;
+      const call_0dte_oi = row[4] !== undefined ? Number(row[4]) : isWeekly ? 0 : call_oi;
+      const put_bar_pct = Math.min(100, Math.round((put_oi / maxP) * 100));
+      const call_bar_pct = Math.min(100, Math.round((call_oi / maxC) * 100));
+      const put_0dte_pct = isWeekly ? Math.min(put_bar_pct, Math.round((put_0dte_oi / maxP) * 100)) : put_bar_pct;
+      const call_0dte_pct = isWeekly ? Math.min(call_bar_pct, Math.round((call_0dte_oi / maxC) * 100)) : call_bar_pct;
+      return {
+        strike,
+        put_oi,
+        call_oi,
+        put_bar_pct,
+        call_bar_pct,
+        put_0dte_pct,
+        call_0dte_pct,
+        put_0dte_oi,
+        call_0dte_oi,
+        is_spot: strike === closestStrike,
+      };
+    });
+  };
+  return {
+    "0dte": unpackList(rawDom["0dte"], false),
+    weekly: unpackList(rawDom["weekly"], true),
+  };
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -215,6 +268,7 @@ export async function GET(req: NextRequest) {
     });
 
     const spot = dayData.spot ?? (candles[2] ? candles[2].close : 0);
+    const dom = unpackDom(dayData.dom, spot);
 
     return NextResponse.json({
       ticker,
@@ -224,7 +278,7 @@ export async function GET(req: NextRequest) {
       spot,
       sinclair: dayData.sinclair,
       levels: dayData.levels || [],
-      dom: { "0dte": [], weekly: [] },
+      dom,
       londonOpen,
       preMarketDelta,
       candles,
