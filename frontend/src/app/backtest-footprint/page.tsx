@@ -224,7 +224,7 @@ export default function BacktestFootprintPage() {
       </header>
 
       {/* Main Container */}
-      <div className="flex-1 w-full max-w-[1420px] mx-auto px-3 py-2 flex flex-col gap-3">
+      <div className="flex-1 w-full px-2 py-2 flex flex-col gap-3">
         {/* SPY Chart */}
         {(viewMode === "spy" || viewMode === "dual") && (
           <div className="w-full">
@@ -237,7 +237,7 @@ export default function BacktestFootprintPage() {
                 onDateChange={setSelectedDate}
                 availableDates={availableDates}
                 defaultTimeframe="5m"
-                heightClass={viewMode === "spy" ? "h-[640px]" : "h-[520px]"}
+                heightClass={viewMode === "spy" ? "h-[calc(100vh-4.25rem)] min-h-[640px]" : "h-[620px]"}
                 isBlindMode={effectiveBlind}
                 onRandomDay={handleRandomDay}
                 apiEndpoint="/api/backtest-footprint"
@@ -259,7 +259,7 @@ export default function BacktestFootprintPage() {
                 onDateChange={setSelectedDate}
                 availableDates={availableDates}
                 defaultTimeframe="5m"
-                heightClass={viewMode === "qqq" ? "h-[640px]" : "h-[520px]"}
+                heightClass={viewMode === "qqq" ? "h-[calc(100vh-4.25rem)] min-h-[640px]" : "h-[620px]"}
                 isBlindMode={effectiveBlind}
                 onRandomDay={handleRandomDay}
                 apiEndpoint="/api/backtest-footprint"
