@@ -278,35 +278,42 @@ export default function VolBubblesFpOverlay({
       };
       allBubbles.push(item);
 
-      // Insert into Top 3 by mult
-      let insertIdx = topBubbles.length;
-      for (let t = 0; t < topBubbles.length; t++) {
-        if (item.mult > topBubbles[t].mult) {
-          insertIdx = t;
-          break;
+      if (isSplitMode) {
+        topBubbles.push({ ...item });
+        if (topBubbles.length > 60) topBubbles.shift();
+      } else {
+        // Insert into Top 3 by mult
+        let insertIdx = topBubbles.length;
+        for (let t = 0; t < topBubbles.length; t++) {
+          if (item.mult > topBubbles[t].mult) {
+            insertIdx = t;
+            break;
+          }
         }
-      }
-      if (insertIdx < 3) {
-        topBubbles.splice(insertIdx, 0, { ...item });
-        if (topBubbles.length > 3) topBubbles.pop();
+        if (insertIdx < 3) {
+          topBubbles.splice(insertIdx, 0, { ...item });
+          if (topBubbles.length > 3) topBubbles.pop();
+        }
       }
     }
 
-    // Check if any active top bubble was closed through by this bar
+    // Check if any active top bubble was closed through by this bar (classic Top-3 mode only)
     const prevClose = i > 0 ? candles[i - 1].close : null;
-    for (const b of topBubbles) {
-      if (!b.broken && i > b.barIdx) {
-        let closedThrough = false;
-        if (b.dir === 1) closedThrough = c.close < b.price;
-        else if (b.dir === -1) closedThrough = c.close > b.price;
-        else if (prevClose !== null) {
-          closedThrough =
-            (prevClose > b.price && c.close < b.price) ||
-            (prevClose < b.price && c.close > b.price);
-        }
-        if (closedThrough) {
-          b.broken = true;
-          b.brokenIdx = i;
+    if (!isSplitMode) {
+      for (const b of topBubbles) {
+        if (!b.broken && i > b.barIdx) {
+          let closedThrough = false;
+          if (b.dir === 1) closedThrough = c.close < b.price;
+          else if (b.dir === -1) closedThrough = c.close > b.price;
+          else if (prevClose !== null) {
+            closedThrough =
+              (prevClose > b.price && c.close < b.price) ||
+              (prevClose < b.price && c.close > b.price);
+          }
+          if (closedThrough) {
+            b.broken = true;
+            b.brokenIdx = i;
+          }
         }
       }
     }
@@ -581,7 +588,7 @@ export default function VolBubblesFpOverlay({
                 y2={y}
                 stroke={col}
                 strokeOpacity={b.broken ? 0.28 : 0.85}
-                strokeWidth={b.broken ? 1 : 2}
+                strokeWidth={b.broken ? 1 : isSplitMode ? (b.mult >= settings.thresholdMult * 2.0 ? 2 : 1) : 2}
                 strokeDasharray={b.broken ? "2,3" : "6,4"}
               />
             );
@@ -939,7 +946,7 @@ export default function VolBubblesFpOverlay({
               const isYellowVol = isPoc && tot >= yellowFloor;
               const isHvn = !isYellowVol && tot >= purpleFloor && dispVol > 0 && dispVol >= top3VolCut;
               const showLeftVol = isYellowVol || isHvn;
-              const volTxtC = isYellowVol ? "#FFE600" : "#C084FC";
+              const volTxtC = isYellowVol ? "#FFE600" : "#A6B0C3";
 
               // RIGHT OF CANDLE: Top 3 historically significant Net Deltas + 2.2x imbalances get horizontal bars
               const dispAbsDlt = Math.round(Math.abs(scaledDlt));
