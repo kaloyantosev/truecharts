@@ -82,6 +82,22 @@ const medianOf = (arr: number[]) => {
   return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
 };
 
+function niceStep(rawVal: number, minTick = 0.01): number {
+  const safe = Math.max(minTick, rawVal);
+  const p10 = Math.pow(10, Math.floor(Math.log10(safe)));
+  const norm = safe / p10;
+  const nice =
+    norm <= 1.25 ? 1.0 :
+    norm <= 1.75 ? 1.5 :
+    norm <= 2.25 ? 2.0 :
+    norm <= 2.75 ? 2.5 :
+    norm <= 3.5 ? 3.0 :
+    norm <= 4.5 ? 4.0 :
+    norm <= 6.25 ? 5.0 :
+    norm <= 8.5 ? 7.5 : 10.0;
+  return Math.max(minTick, Math.round((nice * p10) / minTick) * minTick);
+}
+
 function unpackDom(rawDom: any, spot: number) {
   if (!rawDom) return { "0dte": [], weekly: [] };
   const unpackList = (list: any[], isWeekly: boolean) => {
@@ -183,7 +199,7 @@ export async function GET(req: NextRequest) {
         : availableDates[availableDates.length - 1];
 
       const dateIdx = availableDates.indexOf(selectedDate);
-      const lookbackStart = Math.max(0, dateIdx - 15);
+      const lookbackStart = Math.max(0, dateIdx - 20);
       const neededMonths = new Set<string>([selectedDate.slice(0, 7)]);
       for (let di = lookbackStart; di < dateIdx; di++) {
         neededMonths.add(availableDates[di].slice(0, 7));
@@ -251,20 +267,29 @@ export async function GET(req: NextRequest) {
     const rawLtf = filterRth(all1mCandles);
     const getSlotKey = (ts: number) => nyFmt.format(new Date(ts > 1e11 ? ts : ts * 1000));
 
-    // 15-session time-of-day volume baseline (matching Pine Script sessionsLookback = 15)
+    // 15-session time-of-day volume baseline + 1500-bar (~20-session) historical row-vol & row-delta baselines
     const dateIdx = availableDates.indexOf(selectedDate);
-    const lookbackStart = Math.max(0, dateIdx - 15);
+    const volLookbackStart = Math.max(0, dateIdx - 15);
+    const histLookbackStart = Math.max(0, dateIdx - 20);
     const slotVolMap = new Map<string, number[]>();
     const recentVols: number[] = [];
+    const histLogBuf: number[] = [];
     let histLogSum = 0;
-    let histLogCnt = 0;
+    const histDltBuf: number[] = [];
     let histDltSum = 0;
-    let histDltCnt = 0;
 
-    for (let di = lookbackStart; di < dateIdx; di++) {
+    for (let di = histLookbackStart; di < dateIdx; di++) {
       const prevDay = priorDaysMap[availableDates[di]];
       if (!prevDay) continue;
       const prevRaw = filterRth(prevDay.candles?.[validTimeframe] || prevDay.candles?.["5m"] || []);
+      const dayRanges: number[] = [];
+      for (const b of prevRaw) {
+        const bh = Number(Array.isArray(b) ? b[2] : b.high) || 0;
+        const bl = Number(Array.isArray(b) ? b[3] : b.low) || 0;
+        if (bh > bl) dayRanges.push(bh - bl);
+      }
+      const dayStep = dayRanges.length > 0 ? niceStep(medianOf(dayRanges) / 7, 0.01) : 0.1;
+
       for (const b of prevRaw) {
         const ts = Array.isArray(b) ? b[0] : b.time;
         const bo = Number(Array.isArray(b) ? b[1] : b.open) || 0;
@@ -273,28 +298,35 @@ export async function GET(req: NextRequest) {
         const bc = Number(Array.isArray(b) ? b[4] : b.close) || 0;
         const vol = Number(Array.isArray(b) ? b[5] : b.volume) || 0;
         if (vol > 0 && ts) {
-          const key = getSlotKey(ts);
-          const list = slotVolMap.get(key);
-          if (list) list.push(vol);
-          else slotVolMap.set(key, [vol]);
-          recentVols.push(vol);
-          if (recentVols.length > 30) recentVols.shift();
+          if (di >= volLookbackStart) {
+            const key = getSlotKey(ts);
+            const list = slotVolMap.get(key);
+            if (list) list.push(vol);
+            else slotVolMap.set(key, [vol]);
+            recentVols.push(vol);
+            if (recentVols.length > 30) recentVols.shift();
+          }
 
           const rng = bh - bl;
-          const estRows = rng > 0 ? Math.max(1, Math.min(40, Math.ceil(rng / 0.25))) : 1;
+          const estRows = rng > 0 ? Math.max(1, Math.min(40, Math.ceil(rng / dayStep))) : 1;
           const estRowV = Math.max(1, vol / estRows);
-          histLogSum += Math.log(estRowV);
-          histLogCnt++;
+          const lv = Math.log(estRowV);
+          histLogBuf.push(lv);
+          histLogSum += lv;
+          if (histLogBuf.length > 1500) histLogSum -= histLogBuf.shift()!;
+
           const bodyFrac = rng > 0 ? Math.max(0.15, Math.abs(bc - bo) / rng) : 0.5;
-          histDltSum += Math.log(Math.max(1, estRowV * bodyFrac));
-          histDltCnt++;
+          const ld = Math.log(Math.max(1, estRowV * bodyFrac));
+          histDltBuf.push(ld);
+          histDltSum += ld;
+          if (histDltBuf.length > 1500) histDltSum -= histDltBuf.shift()!;
         }
       }
     }
 
-    // Scale RTH-only 15-session geometric mean by 0.22 to match PineScript's 11:00-23:00 (pre-market + RTH) 1500-bar baseline
-    const histRowBase = histLogCnt > 0 ? Math.exp(histLogSum / histLogCnt) * 0.22 : null;
-    const histDltBase = histDltCnt > 0 ? Math.exp(histDltSum / histDltCnt) * 0.22 : null;
+    // Scale RTH-only 1500-bar geometric mean by 0.22 to match PineScript's 11:00-23:00 (pre-market + RTH) baseline
+    const histRowBase = histLogBuf.length > 0 ? Math.exp(histLogSum / histLogBuf.length) * 0.22 : null;
+    const histDltBase = histDltBuf.length > 0 ? Math.exp(histDltSum / histDltBuf.length) * 0.22 : null;
 
     let ltfPtr = 0;
     const candles = rawCandles.map((b: any) => {

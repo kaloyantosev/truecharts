@@ -373,8 +373,8 @@ export default function VolBubblesFpOverlay({
       histDltSum += ld;
       if (histDltBuf.length > 1500) histDltSum -= histDltBuf.shift()!;
     }
-    const histRowBase = propHistRowBase ?? (histLogBuf.length > 0 ? Math.exp(histLogSum / histLogBuf.length) : Math.max(1, medBarVol / 7));
-    const histDltBase = propHistDltBase ?? (histDltBuf.length > 0 ? Math.exp(histDltSum / histDltBuf.length) : Math.max(1, histRowBase * 0.35));
+    const histRowBase = propHistRowBase ?? (histLogBuf.length > 0 ? Math.exp(histLogSum / histLogBuf.length) * 0.22 : Math.max(1, (medBarVol / 7) * 0.22));
+    const histDltBase = propHistDltBase ?? (histDltBuf.length > 0 ? Math.exp(histDltSum / histDltBuf.length) * 0.22 : Math.max(1, histRowBase * 0.35));
 
     const x = logicalToX(i);
     if (x !== null && x >= -barPx && x <= plotRight + barPx) {
