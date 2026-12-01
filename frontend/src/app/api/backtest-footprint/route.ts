@@ -256,6 +256,10 @@ export async function GET(req: NextRequest) {
     const lookbackStart = Math.max(0, dateIdx - 15);
     const slotVolMap = new Map<string, number[]>();
     const recentVols: number[] = [];
+    let histLogSum = 0;
+    let histLogCnt = 0;
+    let histDltSum = 0;
+    let histDltCnt = 0;
 
     for (let di = lookbackStart; di < dateIdx; di++) {
       const prevDay = priorDaysMap[availableDates[di]];
@@ -263,6 +267,10 @@ export async function GET(req: NextRequest) {
       const prevRaw = filterRth(prevDay.candles?.[validTimeframe] || prevDay.candles?.["5m"] || []);
       for (const b of prevRaw) {
         const ts = Array.isArray(b) ? b[0] : b.time;
+        const bo = Number(Array.isArray(b) ? b[1] : b.open) || 0;
+        const bh = Number(Array.isArray(b) ? b[2] : b.high) || 0;
+        const bl = Number(Array.isArray(b) ? b[3] : b.low) || 0;
+        const bc = Number(Array.isArray(b) ? b[4] : b.close) || 0;
         const vol = Number(Array.isArray(b) ? b[5] : b.volume) || 0;
         if (vol > 0 && ts) {
           const key = getSlotKey(ts);
@@ -271,9 +279,22 @@ export async function GET(req: NextRequest) {
           else slotVolMap.set(key, [vol]);
           recentVols.push(vol);
           if (recentVols.length > 30) recentVols.shift();
+
+          const rng = bh - bl;
+          const estRows = rng > 0 ? Math.max(1, Math.min(40, Math.ceil(rng / 0.25))) : 1;
+          const estRowV = Math.max(1, vol / estRows);
+          histLogSum += Math.log(estRowV);
+          histLogCnt++;
+          const bodyFrac = rng > 0 ? Math.max(0.15, Math.abs(bc - bo) / rng) : 0.5;
+          histDltSum += Math.log(Math.max(1, estRowV * bodyFrac));
+          histDltCnt++;
         }
       }
     }
+
+    // Scale RTH-only 15-session geometric mean by 0.22 to match PineScript's 11:00-23:00 (pre-market + RTH) 1500-bar baseline
+    const histRowBase = histLogCnt > 0 ? Math.exp(histLogSum / histLogCnt) * 0.22 : null;
+    const histDltBase = histDltCnt > 0 ? Math.exp(histDltSum / histDltCnt) * 0.22 : null;
 
     let ltfPtr = 0;
     const candles = rawCandles.map((b: any) => {
@@ -327,6 +348,8 @@ export async function GET(req: NextRequest) {
       dom,
       londonOpen,
       preMarketDelta,
+      histRowBase,
+      histDltBase,
       candles,
       summary: {
         sessionHours: "09:30 - 16:00 US Eastern",

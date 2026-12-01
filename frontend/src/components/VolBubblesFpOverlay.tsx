@@ -56,6 +56,8 @@ interface VolBubblesFpOverlayProps {
   settings: VolBubblesFpSettings;
   londonOpen?: { hi: number; lo: number; label: string } | null;
   preMarketDelta?: number;
+  histRowBase?: number;
+  histDltBase?: number;
 }
 
 // =============================================================================
@@ -182,6 +184,8 @@ export default function VolBubblesFpOverlay({
   settings,
   londonOpen,
   preMarketDelta = 0,
+  histRowBase: propHistRowBase,
+  histDltBase: propHistDltBase,
 }: VolBubblesFpOverlayProps) {
   if (!settings.enabled || candles.length === 0 || chartWidth <= 0 || chartHeight <= 0) {
     return null;
@@ -369,8 +373,8 @@ export default function VolBubblesFpOverlay({
       histDltSum += ld;
       if (histDltBuf.length > 1500) histDltSum -= histDltBuf.shift()!;
     }
-    const histRowBase = histLogBuf.length > 0 ? Math.exp(histLogSum / histLogBuf.length) : Math.max(1, medBarVol / 7);
-    const histDltBase = histDltBuf.length > 0 ? Math.exp(histDltSum / histDltBuf.length) : Math.max(1, histRowBase * 0.35);
+    const histRowBase = propHistRowBase ?? (histLogBuf.length > 0 ? Math.exp(histLogSum / histLogBuf.length) : Math.max(1, medBarVol / 7));
+    const histDltBase = propHistDltBase ?? (histDltBuf.length > 0 ? Math.exp(histDltSum / histDltBuf.length) : Math.max(1, histRowBase * 0.35));
 
     const x = logicalToX(i);
     if (x !== null && x >= -barPx && x <= plotRight + barPx) {
