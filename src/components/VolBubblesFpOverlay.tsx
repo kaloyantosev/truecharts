@@ -223,8 +223,15 @@ export default function VolBubblesFpOverlay({
 
   const isSplitMode = settings.fpMode === "split";
   const fpVolScale = settings.fpVolScale ?? 10;
-  const fpImbRatio = settings.fpImbRatio ?? 4.0;
+  const fpImbRatio = settings.fpImbRatio ?? (isSplitMode ? 2.2 : 4.0);
+  const fpPurpleMult = 3.5;
+  const fpYellowMult = 6.0;
+  const fpDeltaMult = 4.5;
   const volHistory: number[] = [];
+  const histLogBuf: number[] = [];
+  let histLogSum = 0;
+  const histDltBuf: number[] = [];
+  let histDltSum = 0;
 
   interface FpBar {
     barIdx: number;
@@ -232,15 +239,23 @@ export default function VolBubblesFpOverlay({
     h: number;
     l: number;
     c: number;
+    haO: number;
+    haH: number;
+    haL: number;
+    haC: number;
     totVol: number;
     barDelta: number;
     cumDelta: number;
     medBarVol: number;
+    histRowBase: number;
+    histDltBase: number;
     x: number;
     ltfBars?: [number, number, number, number, number, number][];
   }
 
   let sessionCumDelta = preMarketDelta;
+  let prevHaO: number | null = null;
+  let prevHaC: number | null = null;
   const fpAllBars: FpBar[] = [];
 
   for (let i = 0; i < candles.length; i++) {
@@ -323,6 +338,33 @@ export default function VolBubblesFpOverlay({
     if (volHistory.length > 20) volHistory.shift();
     const medBarVol = medianOf(volHistory) || barTotVol;
 
+    // Heikin Ashi OHLC (borderless candles)
+    const haC: number = (c.open + c.high + c.low + c.close) / 4;
+    const haO: number = prevHaO !== null && prevHaC !== null ? (prevHaO + prevHaC) / 2 : (c.open + c.close) / 2;
+    const haH = Math.max(c.high, haO, haC);
+    const haL = Math.min(c.low, haO, haC);
+    prevHaO = haO;
+    prevHaC = haC;
+
+    // Historical log-mean row-volume & row-delta baselines
+    if (barTotVol > 0) {
+      const estRows = c.high > c.low ? Math.max(1, Math.min(40, Math.ceil((c.high - c.low) / 0.25))) : 1;
+      const estRowV = Math.max(1, barTotVol / estRows);
+      const lv = Math.log(estRowV);
+      histLogBuf.push(lv);
+      histLogSum += lv;
+      if (histLogBuf.length > 1500) histLogSum -= histLogBuf.shift()!;
+
+      const bodyFrac = c.high > c.low ? Math.max(0.15, Math.abs(c.close - c.open) / (c.high - c.low)) : 0.5;
+      const estRowD = Math.max(1, estRowV * bodyFrac);
+      const ld = Math.log(estRowD);
+      histDltBuf.push(ld);
+      histDltSum += ld;
+      if (histDltBuf.length > 1500) histDltSum -= histDltBuf.shift()!;
+    }
+    const histRowBase = histLogBuf.length > 0 ? Math.exp(histLogSum / histLogBuf.length) : Math.max(1, medBarVol / 7);
+    const histDltBase = histDltBuf.length > 0 ? Math.exp(histDltSum / histDltBuf.length) : Math.max(1, histRowBase * 0.35);
+
     const x = logicalToX(i);
     if (x !== null && x >= -barPx && x <= plotRight + barPx) {
       fpAllBars.push({
@@ -331,10 +373,16 @@ export default function VolBubblesFpOverlay({
         h: c.high,
         l: c.low,
         c: c.close,
+        haO,
+        haH,
+        haL,
+        haC,
         totVol: barTotVol,
         barDelta,
         cumDelta: sessionCumDelta,
         medBarVol,
+        histRowBase,
+        histDltBase,
         x,
         ltfBars: c.ltfBars,
       });
@@ -539,16 +587,20 @@ export default function VolBubblesFpOverlay({
             );
           })}
 
-        {/* Footprint Candles: Centered Slim Candle (Split Mode) or Left-Edge Stripe (Classic Mode) */}
+        {/* Footprint Candles: Centered Borderless Heikin Ashi Candle (Split Mode) or Left-Edge Stripe (Classic Mode) */}
         {settings.showFootprint &&
           visFpBars.map((fb) => {
-            const yO = priceToY(fb.o);
-            const yC = priceToY(fb.c);
-            const yH = priceToY(fb.h);
-            const yL = priceToY(fb.l);
+            const cO = isSplitMode ? fb.haO : fb.o;
+            const cC = isSplitMode ? fb.haC : fb.c;
+            const cH = isSplitMode ? fb.haH : fb.h;
+            const cL = isSplitMode ? fb.haL : fb.l;
+            const yO = priceToY(cO);
+            const yC = priceToY(cC);
+            const yH = priceToY(cH);
+            const yL = priceToY(cL);
             if (yO === null || yC === null) return null;
             if (isSplitMode) {
-              const candleCol = fb.c > fb.o ? "#089981" : fb.c < fb.o ? "#F23645" : "#787B86";
+              const candleCol = cC > cO ? "#089981" : cC < cO ? "#F23645" : "#787B86";
               const y1 = Math.abs(yC - yO) < 2 ? yC - 1.5 : yO;
               const y2 = Math.abs(yC - yO) < 2 ? yC + 1.5 : yC;
               return (
@@ -805,6 +857,7 @@ export default function VolBubblesFpOverlay({
           let pocIdx = 0;
           let nonEmptyCount = 0;
           const absDeltas: number[] = [];
+          const hvnVols: number[] = [];
           for (let r = 0; r < rCount; r++) {
             const tot = rowBuy[r] + rowSell[r];
             const dlt = Math.abs(rowBuy[r] - rowSell[r]);
@@ -814,20 +867,40 @@ export default function VolBubblesFpOverlay({
               pocIdx = r;
             }
             if (dlt > maxRowDelta) maxRowDelta = dlt;
-            if (tot > 0) {
+          }
+
+          const purpleFloor = fb.histRowBase * fpPurpleMult;
+          const yellowFloor = fb.histRowBase * fpYellowMult;
+          const deltaFloor = fb.histDltBase * fpDeltaMult;
+          const pocIsYellow = maxRowVol >= yellowFloor;
+
+          for (let r = 0; r < rCount; r++) {
+            const tot = rowBuy[r] + rowSell[r];
+            const dlt = Math.abs(rowBuy[r] - rowSell[r]);
+            if (tot > 0 && (!isSplitMode || dlt >= deltaFloor)) {
               const dispD = Math.round(dlt / fpVolScale);
               if (dispD > 0) absDeltas.push(dispD);
             }
+            const skipAsYellow = r === pocIdx && pocIsYellow;
+            if (!skipAsYellow && tot >= purpleFloor) {
+              const dispV = Math.round(tot / fpVolScale);
+              if (dispV > 0) hvnVols.push(dispV);
+            }
           }
 
+          let top3VolCut = 1e18;
+          if (hvnVols.length > 0) {
+            hvnVols.sort((a, b) => b - a);
+            top3VolCut = hvnVols[Math.min(2, hvnVols.length - 1)];
+          }
           let top3DltCut = 1e18;
           if (absDeltas.length > 0) {
             absDeltas.sort((a, b) => b - a);
             top3DltCut = absDeltas[Math.min(2, absDeltas.length - 1)];
           }
           const avgRowVol = nonEmptyCount > 0 ? fb.totVol / nonEmptyCount : fb.totVol;
-          const minAggSideVol = avgRowVol * 1.45;
-          const minNetDelta = Math.max(fb.medBarVol * 0.06, avgRowVol * 0.85);
+          const minAggSideVol = avgRowVol * 1.0;
+          const minNetDelta = Math.max(fb.medBarVol * 0.025, avgRowVol * 0.5);
           const hasIntrabar = Boolean(fb.ltfBars && fb.ltfBars.length > 0);
           const sideW = Math.max(12, Math.min(Math.floor((barPx - 10) * 0.46), 56));
           const drawnBars = visFpBars.length;
@@ -852,31 +925,34 @@ export default function VolBubblesFpOverlay({
               const nextBv = r < rCount - 1 ? rowBuy[r + 1] : 0;
               const diagBuy = r > 0 && (prevSv <= 0 ? bv > 0 : bv >= prevSv * fpImbRatio);
               const diagSell = r < rCount - 1 && (nextBv <= 0 ? sv > 0 : sv >= nextBv * fpImbRatio);
-              const buyImb = hasIntrabar && diagBuy && (sv <= 0 || bv >= sv * 2.5) && bv >= minAggSideVol && (bv - sv) >= minNetDelta;
-              const sellImb = hasIntrabar && diagSell && (bv <= 0 || sv >= bv * 2.5) && sv >= minAggSideVol && (sv - bv) >= minNetDelta;
+              const dltGate = Math.max(minNetDelta, deltaFloor * 0.65);
+              const buyImb = hasIntrabar && diagBuy && (sv <= 0 || bv >= sv * 1.6) && bv >= minAggSideVol && (bv - sv) >= dltGate;
+              const sellImb = hasIntrabar && diagSell && (bv <= 0 || sv >= bv * 1.6) && sv >= minAggSideVol && (sv - bv) >= dltGate;
               const isImb = buyImb || sellImb;
 
-              const volInt = maxRowVol > 0 ? Math.min(1, tot / maxRowVol) : 0;
               const dltInt = maxRowDelta > 0 ? Math.min(1, Math.abs(rowDelta) / maxRowDelta) : 0;
               const scaledVol = tot / fpVolScale;
               const scaledDlt = rowDelta / fpVolScale;
 
-              const isHvn = !isPoc && volInt >= 0.60;
-              const volBarW = isPoc ? sideW : isHvn ? Math.max(16, sideW * (0.45 + 0.45 * volInt)) : 0;
-              const volBg = isPoc ? "rgba(249, 115, 22, 0.55)" : isHvn ? "rgba(147, 51, 234, 0.55)" : "transparent";
-              const volTxtC = isPoc || isHvn ? "#ffffff" : "#A6B0C3";
+              // LEFT OF CANDLE: ONLY Yellow POC & Top 3 Purple HVN numbers (no boxes, no unlabeled numbers)
+              const dispVol = Math.round(scaledVol);
+              const isYellowVol = isPoc && tot >= yellowFloor;
+              const isHvn = !isYellowVol && tot >= purpleFloor && dispVol > 0 && dispVol >= top3VolCut;
+              const showLeftVol = isYellowVol || isHvn;
+              const volTxtC = isYellowVol ? "#FFE600" : "#C084FC";
 
+              // RIGHT OF CANDLE: Top 3 historically significant Net Deltas + 2.2x imbalances get horizontal bars
               const dispAbsDlt = Math.round(Math.abs(scaledDlt));
-              const isTop3Dlt = dispAbsDlt > 0 && dispAbsDlt >= top3DltCut;
+              const isTop3Dlt = Math.abs(rowDelta) >= deltaFloor && dispAbsDlt > 0 && dispAbsDlt >= top3DltCut;
               const showDltBar = isTop3Dlt || isImb;
               const dltBarW = showDltBar ? Math.max(16, sideW * (0.45 + 0.55 * dltInt)) : 0;
               const dltBase = rowDelta > 0 ? lerpColor("#14532D", "#16A34A", dltInt) : rowDelta < 0 ? lerpColor("#7F1D1D", "#DC2626", dltInt) : "#000000";
               const dltBg = buyImb
-                ? "rgba(0, 168, 70, 0.75)"
+                ? "rgba(0, 168, 70, 0.95)"
                 : sellImb
-                ? "rgba(217, 20, 20, 0.75)"
+                ? "rgba(217, 20, 20, 0.95)"
                 : showDltBar
-                ? dltBase.replace("rgb(", "rgba(").replace(")", ", 0.45)")
+                ? dltBase.replace("rgb(", "rgba(").replace(")", ", 0.80)")
                 : "transparent";
               const dltTxtC = isImb ? "#FFE600" : showDltBar ? "#ffffff" : rowDelta > 0 ? "#4ADE80" : rowDelta < 0 ? "#F87171" : "#8B95AB";
               const dltTxt = (scaledDlt >= 0.5 ? "+" : "") + fmtVol(scaledDlt);
@@ -884,29 +960,30 @@ export default function VolBubblesFpOverlay({
 
               return (
                 <React.Fragment key={`fp-split-${fb.barIdx}-${r}`}>
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: fb.x - 4 - (volBarW > 0 ? volBarW : sideW),
-                      top: rowTop,
-                      width: volBarW > 0 ? volBarW : sideW,
-                      height: boxH,
-                      background: volBg,
-                      borderRadius: "2px",
-                      color: volTxtC,
-                      fontSize: boxH < 12 ? "7.5px" : splitFont,
-                      fontWeight: isPoc || isHvn ? 700 : 400,
-                      fontFamily: "Consolas, monospace",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      paddingRight: "3px",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {fmtVol(scaledVol)}
-                  </div>
+                  {showLeftVol && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: fb.x - 4 - sideW,
+                        top: rowTop,
+                        width: sideW,
+                        height: boxH,
+                        background: "transparent",
+                        color: volTxtC,
+                        fontSize: boxH < 12 ? "7.5px" : splitFont,
+                        fontWeight: 700,
+                        fontFamily: "Consolas, monospace",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-end",
+                        paddingRight: "3px",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {fmtVol(scaledVol)}
+                    </div>
+                  )}
                   <div
                     style={{
                       position: "absolute",
