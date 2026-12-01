@@ -241,7 +241,7 @@ export default function BacktestFootprintPage() {
                 isBlindMode={effectiveBlind}
                 onRandomDay={handleRandomDay}
                 apiEndpoint="/api/backtest-footprint"
-                defaultFpSettings={{ thresholdMult: 2.0, fpMode: "split", showPriceLine: false }}
+                defaultFpSettings={{ thresholdMult: 2.0, fpMode: "split", showPriceLine: true }}
               />
             )}
           </div>
@@ -263,7 +263,7 @@ export default function BacktestFootprintPage() {
                 isBlindMode={effectiveBlind}
                 onRandomDay={handleRandomDay}
                 apiEndpoint="/api/backtest-footprint"
-                defaultFpSettings={{ thresholdMult: 2.0, fpMode: "split", showPriceLine: false }}
+                defaultFpSettings={{ thresholdMult: 2.0, fpMode: "split", showPriceLine: true }}
               />
             )}
           </div>

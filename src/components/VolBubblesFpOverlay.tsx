@@ -457,7 +457,7 @@ export default function VolBubblesFpOverlay({
   // 3. Current Price Line
   const lastCandle = candles[candles.length - 1];
   const curPriceY = settings.showPriceLine ? priceToY(lastCandle.close) : null;
-  const curPriceCol = isSplitMode ? "#ffffff" : lastCandle.close >= lastCandle.open ? "#00D936" : "#EE3322";
+  const curPriceCol = isSplitMode ? "#FACC15" : lastCandle.close >= lastCandle.open ? "#00D936" : "#EE3322";
 
   // 4. Footprint Uniform Dynamic Step across visible bars
   const visFpBars = fpAllBars.filter((b) => b.x >= 0 && b.x <= plotRight);
