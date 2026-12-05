@@ -1,5 +1,5 @@
 {
- "asOf": "2026-11-30",
+ "asOf": "2026-12-05",
  "latestFilingQuarter": "Q3 2026",
  "source": "SEC 13F filings aggregated by Yahoo Finance (yfinance)",
  "method": "Flow = net share change of each stock's 10 largest 13F holders vs. the prior quarter, valued at the latest price.",
@@ -9,44 +9,44 @@
    "symbol": "MSFT",
    "name": "Microsoft Corporation",
    "sector": "Tech",
-   "holders": 8306,
+   "holders": 8305,
    "instPct": 76.9,
-   "valB": "$2.79T",
+   "valB": "$2.57T",
    "holderChg": "+2.0%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "607,119,181",
-     "val": "$296.2B",
+     "val": "$273.2B",
      "pct": "-0.04%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "486,084,806",
-     "val": "$237.2B",
+     "val": "$218.7B",
      "pct": "+0.18%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "320,715,997",
-     "val": "$156.5B",
+     "val": "$144.3B",
      "pct": "+1.60%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "203,782,761",
-     "val": "$99.4B",
+     "val": "$91.7B",
      "pct": "+9.58%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "192,443,381",
-     "val": "$93.9B",
+     "val": "$86.6B",
      "pct": "+1.48%",
      "reported": "2026-09-30"
     }
@@ -57,44 +57,44 @@
    "symbol": "AMZN",
    "name": "Amazon.com, Inc.",
    "sector": "Cons Disc",
-   "holders": 7996,
+   "holders": 7998,
    "instPct": 69.1,
-   "valB": "$1.92T",
+   "valB": "$1.90T",
    "holderChg": "-0.6%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "747,880,787",
-     "val": "$192.5B",
+     "val": "$190.4B",
      "pct": "-0.07%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "638,900,884",
-     "val": "$164.4B",
+     "val": "$162.6B",
      "pct": "+0.49%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "400,491,637",
-     "val": "$103.1B",
+     "val": "$101.9B",
      "pct": "+0.83%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "322,644,691",
-     "val": "$83.0B",
+     "val": "$82.1B",
      "pct": "-11.76%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "236,354,202",
-     "val": "$60.8B",
+     "val": "$60.2B",
      "pct": "+1.35%",
      "reported": "2026-09-30"
     }
@@ -105,44 +105,44 @@
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
    "sector": "Tech",
-   "holders": 7816,
+   "holders": 7819,
    "instPct": 71.6,
-   "valB": "$2.61T",
+   "valB": "$2.40T",
    "holderChg": "-0.8%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "1,940,885,915",
-     "val": "$292.8B",
+     "val": "$269.4B",
      "pct": "-0.05%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "1,540,600,742",
-     "val": "$232.4B",
+     "val": "$213.9B",
      "pct": "-0.01%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "1,025,075,347",
-     "val": "$154.6B",
+     "val": "$142.3B",
      "pct": "+1.51%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "932,807,820",
-     "val": "$140.7B",
+     "val": "$129.5B",
      "pct": "-9.09%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "613,740,577",
-     "val": "$92.6B",
+     "val": "$85.2B",
      "pct": "+1.24%",
      "reported": "2026-09-30"
     }
@@ -153,44 +153,44 @@
    "symbol": "AAPL",
    "name": "Apple Inc.",
    "sector": "Tech",
-   "holders": 7790,
+   "holders": 7792,
    "instPct": 66.5,
-   "valB": "$3.43T",
+   "valB": "$3.34T",
    "holderChg": "+0.9%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "1,157,077,341",
-     "val": "$410.5B",
+     "val": "$400.2B",
      "pct": "-0.51%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "955,227,784",
-     "val": "$338.8B",
+     "val": "$330.4B",
      "pct": "-0.40%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "622,507,478",
-     "val": "$220.8B",
+     "val": "$215.3B",
      "pct": "+1.20%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "375,209,568",
-     "val": "$133.1B",
+     "val": "$129.8B",
      "pct": "+1.04%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "369,988,793",
-     "val": "$131.2B",
+     "val": "$128.0B",
      "pct": "+13.72%",
      "reported": "2026-09-30"
     }
@@ -201,44 +201,44 @@
    "symbol": "GOOGL",
    "name": "Alphabet Inc.",
    "sector": "Comm Serv",
-   "holders": 7486,
+   "holders": 7485,
    "instPct": 80.8,
-   "valB": "$2.90T",
+   "valB": "$2.84T",
    "holderChg": "+0.2%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "459,026,815",
-     "val": "$134.2B",
+     "val": "$131.0B",
      "pct": "-0.42%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "384,829,054",
-     "val": "$112.5B",
+     "val": "$109.8B",
      "pct": "+0.49%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "247,668,909",
-     "val": "$72.4B",
+     "val": "$70.7B",
      "pct": "-1.21%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "242,259,020",
-     "val": "$70.8B",
+     "val": "$69.1B",
      "pct": "+1.37%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "151,886,875",
-     "val": "$44.4B",
+     "val": "$43.3B",
      "pct": "+1.21%",
      "reported": "2026-09-30"
     }
@@ -249,44 +249,44 @@
    "symbol": "META",
    "name": "Meta Platforms, Inc.",
    "sector": "Comm Serv",
-   "holders": 6816,
+   "holders": 6821,
    "instPct": 78.7,
-   "valB": "$1.27T",
+   "valB": "$1.26T",
    "holderChg": "+1.9%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "173,634,368",
-     "val": "$109.8B",
+     "val": "$108.6B",
      "pct": "+0.14%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "144,345,928",
-     "val": "$91.3B",
+     "val": "$90.3B",
      "pct": "+0.63%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "101,423,859",
-     "val": "$64.1B",
+     "val": "$63.5B",
      "pct": "+5.76%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "93,163,430",
-     "val": "$58.9B",
+     "val": "$58.3B",
      "pct": "+1.23%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "53,944,315",
-     "val": "$34.1B",
+     "val": "$33.8B",
      "pct": "-1.83%",
      "reported": "2026-09-30"
     }
@@ -297,44 +297,44 @@
    "symbol": "JPM",
    "name": "JP Morgan Chase & Co.",
    "sector": "Financials",
-   "holders": 6470,
+   "holders": 6471,
    "instPct": 75.5,
-   "valB": "$650.8B",
+   "valB": "$637.7B",
    "holderChg": "-0.6%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "203,423,957",
-     "val": "$66.0B",
+     "val": "$64.7B",
      "pct": "-1.39%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "174,021,611",
-     "val": "$56.5B",
+     "val": "$55.3B",
      "pct": "+7.70%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "124,389,785",
-     "val": "$40.4B",
+     "val": "$39.5B",
      "pct": "-0.65%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Portfolio Management LLC",
      "shares": "70,612,066",
-     "val": "$22.9B",
+     "val": "$22.4B",
      "pct": "+7.28%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Morgan Stanley",
      "shares": "67,965,831",
-     "val": "$22.1B",
+     "val": "$21.6B",
      "pct": "+1.30%",
      "reported": "2026-09-30"
     }
@@ -345,44 +345,44 @@
    "symbol": "AVGO",
    "name": "Broadcom Inc.",
    "sector": "Tech",
-   "holders": 6310,
+   "holders": 6309,
    "instPct": 79.7,
-   "valB": "$1.24T",
+   "valB": "$1.21T",
    "holderChg": "-0.2%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "395,562,035",
-     "val": "$129.2B",
+     "val": "$125.5B",
      "pct": "-0.67%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "311,341,423",
-     "val": "$101.7B",
+     "val": "$98.8B",
      "pct": "+0.70%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "201,032,203",
-     "val": "$65.7B",
+     "val": "$63.8B",
      "pct": "+2.10%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Portfolio Management LLC",
      "shares": "137,710,758",
-     "val": "$45.0B",
+     "val": "$43.7B",
      "pct": "+8.43%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "127,431,404",
-     "val": "$41.6B",
+     "val": "$40.4B",
      "pct": "-11.73%",
      "reported": "2026-09-30"
     }
@@ -393,44 +393,44 @@
    "symbol": "V",
    "name": "Visa Inc.",
    "sector": "Financials",
-   "holders": 6065,
+   "holders": 6071,
    "instPct": 89.7,
-   "valB": "$718.5B",
+   "valB": "$721.3B",
    "holderChg": "+2.8%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "142,171,481",
-     "val": "$61.0B",
+     "val": "$61.3B",
      "pct": "+3.27%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "110,622,331",
-     "val": "$47.5B",
+     "val": "$47.7B",
      "pct": "+4.21%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "84,860,939",
-     "val": "$36.4B",
+     "val": "$36.6B",
      "pct": "+2.40%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "47,947,240",
-     "val": "$20.6B",
+     "val": "$20.7B",
      "pct": "+11.69%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "46,646,920",
-     "val": "$20.0B",
+     "val": "$20.1B",
      "pct": "+3.01%",
      "reported": "2026-09-30"
     }
@@ -441,44 +441,44 @@
    "symbol": "BRK-B",
    "name": "Berkshire Hathaway Inc. New",
    "sector": "\u2014",
-   "holders": 5980,
+   "holders": 5985,
    "instPct": 67.5,
-   "valB": "$827.0B",
+   "valB": "$834.8B",
    "holderChg": "+1.1%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "122,983,392",
-     "val": "$70.9B",
+     "val": "$71.6B",
      "pct": "+1.49%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "119,016,252",
-     "val": "$68.6B",
+     "val": "$69.3B",
      "pct": "+0.55%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "77,279,572",
-     "val": "$44.5B",
+     "val": "$45.0B",
      "pct": "+2.02%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "42,631,638",
-     "val": "$24.6B",
+     "val": "$24.8B",
      "pct": "+2.66%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Morgan Stanley",
      "shares": "27,492,470",
-     "val": "$15.8B",
+     "val": "$16.0B",
      "pct": "+3.10%",
      "reported": "2026-09-30"
     }
@@ -489,44 +489,44 @@
    "symbol": "LLY",
    "name": "Eli Lilly and Company",
    "sector": "Healthcare",
-   "holders": 5947,
+   "holders": 5952,
    "instPct": 85.7,
-   "valB": "$1.07T",
+   "valB": "$1.09T",
    "holderChg": "-0.2%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Lilly Endowment, Inc",
      "shares": "90,066,978",
-     "val": "$126.3B",
+     "val": "$128.3B",
      "pct": "-0.34%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Blackrock Inc.",
      "shares": "67,936,153",
-     "val": "$95.2B",
+     "val": "$96.7B",
      "pct": "+0.59%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "53,921,209",
-     "val": "$75.6B",
+     "val": "$76.8B",
      "pct": "+0.73%",
      "reported": "2026-09-30"
     },
     {
      "holder": "PNC Financial Services Group, Inc.",
      "shares": "51,295,197",
-     "val": "$71.9B",
+     "val": "$73.0B",
      "pct": "-0.05%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "36,848,565",
-     "val": "$51.7B",
+     "val": "$52.5B",
      "pct": "+1.75%",
      "reported": "2026-09-30"
     }
@@ -537,44 +537,44 @@
    "symbol": "JNJ",
    "name": "Johnson & Johnson",
    "sector": "Healthcare",
-   "holders": 5932,
+   "holders": 5930,
    "instPct": 77.2,
-   "valB": "$507.8B",
+   "valB": "$498.8B",
    "holderChg": "+0.9%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "209,718,001",
-     "val": "$57.3B",
+     "val": "$56.3B",
      "pct": "-1.12%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "157,757,243",
-     "val": "$43.1B",
+     "val": "$42.3B",
      "pct": "+0.34%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "133,971,339",
-     "val": "$36.6B",
+     "val": "$35.9B",
      "pct": "+0.15%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Portfolio Management LLC",
      "shares": "65,651,392",
-     "val": "$17.9B",
+     "val": "$17.6B",
      "pct": "+1.99%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "65,497,363",
-     "val": "$17.9B",
+     "val": "$17.6B",
      "pct": "+10.85%",
      "reported": "2026-09-30"
     }
@@ -585,23 +585,23 @@
    "symbol": "XOM",
    "name": "ExxonMobil Holdings Corporation",
    "sector": "Energy",
-   "holders": 5424,
+   "holders": 5426,
    "instPct": 67.7,
-   "valB": "$448.1B",
+   "valB": "$448.2B",
    "holderChg": "+0.5%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "331,225,100",
-     "val": "$53.7B",
+     "val": "$53.8B",
      "pct": "-1.05%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "270,232,980",
-     "val": "$43.8B",
+     "val": "$43.9B",
      "pct": "-0.18%",
      "reported": "2026-09-30"
     },
@@ -635,42 +635,42 @@
    "sector": "Staples",
    "holders": 5321,
    "instPct": 37.9,
-   "valB": "$389.4B",
+   "valB": "$380.9B",
    "holderChg": "-1.0%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "354,324,988",
-     "val": "$45.9B",
+     "val": "$44.9B",
      "pct": "+0.04%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "289,078,813",
-     "val": "$37.5B",
+     "val": "$36.6B",
      "pct": "+0.95%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "190,252,521",
-     "val": "$24.7B",
+     "val": "$24.1B",
      "pct": "+1.18%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Invesco Ltd.",
      "shares": "148,969,317",
-     "val": "$19.3B",
+     "val": "$18.9B",
      "pct": "+0.34%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "109,063,079",
-     "val": "$14.1B",
+     "val": "$13.8B",
      "pct": "+2.45%",
      "reported": "2026-09-30"
     }
@@ -683,42 +683,42 @@
    "sector": "Cons Disc",
    "holders": 5296,
    "instPct": 44.8,
-   "valB": "$731.5B",
+   "valB": "$727.2B",
    "holderChg": "+6.6%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "214,215,472",
-     "val": "$88.5B",
+     "val": "$88.0B",
      "pct": "+0.04%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "184,661,728",
-     "val": "$76.3B",
+     "val": "$75.8B",
      "pct": "+0.35%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "118,773,869",
-     "val": "$49.1B",
+     "val": "$48.8B",
      "pct": "+1.12%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "69,899,419",
-     "val": "$28.9B",
+     "val": "$28.7B",
      "pct": "+1.43%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Barclays Plc",
      "shares": "60,376,672",
-     "val": "$24.9B",
+     "val": "$24.8B",
      "pct": "+424.01%",
      "reported": "2026-09-30"
     }
@@ -729,44 +729,44 @@
    "symbol": "AMD",
    "name": "Advanced Micro Devices, Inc.",
    "sector": "Tech",
-   "holders": 5246,
+   "holders": 5253,
    "instPct": 75.3,
-   "valB": "$537.6B",
+   "valB": "$562.5B",
    "holderChg": "+5.3%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "152,491,791",
-     "val": "$65.8B",
+     "val": "$68.8B",
      "pct": "+1.46%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "106,857,517",
-     "val": "$46.1B",
+     "val": "$48.2B",
      "pct": "+0.34%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "75,437,436",
-     "val": "$32.5B",
+     "val": "$34.0B",
      "pct": "+1.45%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Invesco Ltd.",
      "shares": "54,011,763",
-     "val": "$23.3B",
+     "val": "$24.4B",
      "pct": "+1.58%",
      "reported": "2026-09-30"
     },
     {
      "holder": "FMR, LLC",
      "shares": "53,290,183",
-     "val": "$23.0B",
+     "val": "$24.0B",
      "pct": "+108.50%",
      "reported": "2026-09-30"
     }
@@ -777,44 +777,44 @@
    "symbol": "COST",
    "name": "Costco Wholesale Corporation",
    "sector": "Staples",
-   "holders": 5191,
+   "holders": 5189,
    "instPct": 74.5,
-   "valB": "$356.8B",
+   "valB": "$364.9B",
    "holderChg": "+1.4%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "35,178,938",
-     "val": "$38.0B",
+     "val": "$38.9B",
      "pct": "+2.85%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "29,031,777",
-     "val": "$31.4B",
+     "val": "$32.1B",
      "pct": "+0.19%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "18,565,777",
-     "val": "$20.1B",
+     "val": "$20.5B",
      "pct": "+0.98%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Invesco Ltd.",
      "shares": "14,087,849",
-     "val": "$15.2B",
+     "val": "$15.6B",
      "pct": "+0.71%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "10,769,612",
-     "val": "$11.6B",
+     "val": "$11.9B",
      "pct": "+1.34%",
      "reported": "2026-09-30"
     }
@@ -825,44 +825,44 @@
    "symbol": "PG",
    "name": "Procter & Gamble Company (The)",
    "sector": "Staples",
-   "holders": 5056,
+   "holders": 5055,
    "instPct": 72.2,
-   "valB": "$289.2B",
+   "valB": "$294.1B",
    "holderChg": "+1.4%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "195,137,574",
-     "val": "$33.7B",
+     "val": "$34.3B",
      "pct": "+2.70%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "152,137,542",
-     "val": "$26.3B",
+     "val": "$26.8B",
      "pct": "+0.02%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "103,054,240",
-     "val": "$17.8B",
+     "val": "$18.1B",
      "pct": "+0.82%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Geode Capital Management, LLC",
      "shares": "68,135,975",
-     "val": "$11.8B",
+     "val": "$12.0B",
      "pct": "+2.52%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Portfolio Management LLC",
      "shares": "63,736,400",
-     "val": "$11.0B",
+     "val": "$11.2B",
      "pct": "+0.54%",
      "reported": "2026-09-30"
     }
@@ -873,23 +873,23 @@
    "symbol": "HD",
    "name": "Home Depot, Inc. (The)",
    "sector": "Cons Disc",
-   "holders": 4950,
+   "holders": 4951,
    "instPct": 76.4,
-   "valB": "$272.9B",
+   "valB": "$272.2B",
    "holderChg": "+1.9%",
    "trend": "Accumulation",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "81,751,270",
-     "val": "$29.3B",
+     "val": "$29.2B",
      "pct": "+0.21%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "65,274,436",
-     "val": "$23.4B",
+     "val": "$23.3B",
      "pct": "+0.30%",
      "reported": "2026-09-30"
     },
@@ -921,44 +921,44 @@
    "symbol": "MA",
    "name": "Mastercard Incorporated",
    "sector": "Financials",
-   "holders": 4934,
+   "holders": 4935,
    "instPct": 91.5,
-   "valB": "$529.7B",
+   "valB": "$532.4B",
    "holderChg": "-0.8%",
    "trend": "Neutral",
    "topHolders": [
     {
      "holder": "Blackrock Inc.",
      "shares": "65,893,485",
-     "val": "$43.8B",
+     "val": "$44.0B",
      "pct": "-0.75%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Mastercard Foundation Asset Management Corp",
      "shares": "57,440,974",
-     "val": "$38.2B",
+     "val": "$38.4B",
      "pct": "-4.82%",
      "reported": "2026-09-30"
     },
     {
      "holder": "Vanguard Capital Management LLC",
      "shares": "52,076,489",
-     "val": "$34.6B",
+     "val": "$34.8B",
      "pct": "-0.09%",
      "reported": "2026-09-30"
     },
     {
      "holder": "State Street Corporation",
      "shares": "37,036,415",
-     "val": "$24.6B",
+     "val": "$24.7B",
      "pct": "+0.20%",
      "reported": "2026-09-30"
     },
     {
      "holder": "JPMORGAN CHASE & CO",
      "shares": "29,424,508",
-     "val": "$19.6B",
+     "val": "$19.7B",
      "pct": "+4.24%",
      "reported": "2026-09-30"
     }
@@ -969,24 +969,24 @@
   {
    "name": "Information Technology",
    "code": "XLK",
-   "netFlow": 50.19,
+   "netFlow": 49.25,
    "topBuyStocks": [
     {
      "ticker": "MSFT",
      "shares": "+47.7M",
-     "value": "$23.3B",
+     "value": "$21.5B",
      "flow": "+1.97%"
     },
     {
      "ticker": "AAPL",
      "shares": "+43.3M",
-     "value": "$15.4B",
+     "value": "$15.0B",
      "flow": "+0.93%"
     },
     {
      "ticker": "AMD",
      "shares": "+31.4M",
-     "value": "$13.6B",
+     "value": "$14.2B",
      "flow": "+5.35%"
     },
     {
@@ -998,7 +998,7 @@
     {
      "ticker": "ORCL",
      "shares": "+41.9M",
-     "value": "$4.6B",
+     "value": "$4.1B",
      "flow": "+7.30%"
     }
    ],
@@ -1006,13 +1006,13 @@
     {
      "ticker": "NVDA",
      "shares": "-67.1M",
-     "value": "$10.1B",
+     "value": "$9.3B",
      "flow": "-0.82%"
     },
     {
      "ticker": "CRM",
      "shares": "-10.0M",
-     "value": "$2.0B",
+     "value": "$1.8B",
      "flow": "-3.60%"
     },
     {
@@ -1022,35 +1022,35 @@
      "flow": "-0.20%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Consumer Discretionary",
    "code": "XLY",
-   "netFlow": 18.63,
+   "netFlow": 18.48,
    "topBuyStocks": [
     {
      "ticker": "TSLA",
      "shares": "+54.6M",
-     "value": "$22.5B",
+     "value": "$22.4B",
      "flow": "+6.61%"
     },
     {
      "ticker": "HD",
      "shares": "+6.3M",
-     "value": "$2.3B",
+     "value": "$2.2B",
      "flow": "+1.87%"
     },
     {
      "ticker": "NKE",
      "shares": "+25.2M",
-     "value": "$911M",
+     "value": "$874M",
      "flow": "+5.66%"
     },
     {
      "ticker": "F",
      "shares": "+29.2M",
-     "value": "$359M",
+     "value": "$350M",
      "flow": "+1.91%"
     }
    ],
@@ -1068,23 +1068,23 @@
      "flow": "-5.48%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Communication Services",
    "code": "XLC",
-   "netFlow": 10.4,
+   "netFlow": 10.13,
    "topBuyStocks": [
     {
      "ticker": "META",
      "shares": "+14.2M",
-     "value": "$9.0B",
+     "value": "$8.9B",
      "flow": "+1.87%"
     },
     {
      "ticker": "NFLX",
      "shares": "+37.9M",
-     "value": "$2.3B",
+     "value": "$2.2B",
      "flow": "+2.65%"
     },
     {
@@ -1114,12 +1114,12 @@
      "flow": "-4.16%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Real Estate",
    "code": "XLRE",
-   "netFlow": 9.67,
+   "netFlow": 9.78,
    "topBuyStocks": [
     {
      "ticker": "PLD",
@@ -1130,7 +1130,7 @@
     {
      "ticker": "WELL",
      "shares": "+12.2M",
-     "value": "$3.0B",
+     "value": "$3.1B",
      "flow": "+3.35%"
     },
     {
@@ -1142,23 +1142,23 @@
     {
      "ticker": "AMT",
      "shares": "+5.4M",
-     "value": "$999M",
+     "value": "$1.0B",
      "flow": "+2.84%"
     },
     {
      "ticker": "EQIX",
      "shares": "+609K",
-     "value": "$611M",
+     "value": "$618M",
      "flow": "+1.42%"
     }
    ],
    "topSellStocks": [],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Consumer Staples",
    "code": "XLP",
-   "netFlow": 5.99,
+   "netFlow": 6.06,
    "topBuyStocks": [
     {
      "ticker": "KO",
@@ -1181,7 +1181,7 @@
     {
      "ticker": "PEP",
      "shares": "+9.8M",
-     "value": "$1.4B",
+     "value": "$1.3B",
      "flow": "+1.96%"
     }
    ],
@@ -1195,27 +1195,27 @@
     {
      "ticker": "TGT",
      "shares": "-261K",
-     "value": "$45M",
+     "value": "$46M",
      "flow": "-0.13%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Utilities",
    "code": "XLU",
-   "netFlow": 4.71,
+   "netFlow": 4.85,
    "topBuyStocks": [
     {
      "ticker": "AEP",
      "shares": "+15.2M",
-     "value": "$1.9B",
+     "value": "$2.0B",
      "flow": "+6.65%"
     },
     {
      "ticker": "CEG",
      "shares": "+5.6M",
-     "value": "$1.3B",
+     "value": "$1.4B",
      "flow": "+3.95%"
     },
     {
@@ -1227,13 +1227,13 @@
     {
      "ticker": "SO",
      "shares": "+1.7M",
-     "value": "$161M",
+     "value": "$164M",
      "flow": "+0.36%"
     },
     {
      "ticker": "VST",
      "shares": "+761K",
-     "value": "$96M",
+     "value": "$98M",
      "flow": "+0.59%"
     }
    ],
@@ -1245,12 +1245,58 @@
      "flow": "-0.03%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
+  },
+  {
+   "name": "Materials",
+   "code": "XLB",
+   "netFlow": 3.01,
+   "topBuyStocks": [
+    {
+     "ticker": "APD",
+     "shares": "+5.8M",
+     "value": "$1.8B",
+     "flow": "+5.55%"
+    },
+    {
+     "ticker": "FCX",
+     "shares": "+27.8M",
+     "value": "$1.5B",
+     "flow": "+5.31%"
+    },
+    {
+     "ticker": "DOW",
+     "shares": "+16.2M",
+     "value": "$477M",
+     "flow": "+5.84%"
+    },
+    {
+     "ticker": "SHW",
+     "shares": "+980K",
+     "value": "$355M",
+     "flow": "+1.19%"
+    },
+    {
+     "ticker": "LIN",
+     "shares": "+261K",
+     "value": "$138M",
+     "flow": "+0.15%"
+    }
+   ],
+   "topSellStocks": [
+    {
+     "ticker": "NEM",
+     "shares": "-11.3M",
+     "value": "$1.3B",
+     "flow": "-2.78%"
+    }
+   ],
+   "maxFlow": 49.25
   },
   {
    "name": "Energy",
    "code": "XLE",
-   "netFlow": 3.15,
+   "netFlow": 3.0,
    "topBuyStocks": [
     {
      "ticker": "CVX",
@@ -1267,19 +1313,19 @@
     {
      "ticker": "COP",
      "shares": "+5.0M",
-     "value": "$690M",
+     "value": "$682M",
      "flow": "+1.04%"
     },
     {
      "ticker": "OXY",
      "shares": "+12.4M",
-     "value": "$682M",
+     "value": "$674M",
      "flow": "+2.12%"
     },
     {
      "ticker": "PSX",
      "shares": "+1.3M",
-     "value": "$320M",
+     "value": "$331M",
      "flow": "+0.80%"
     }
    ],
@@ -1287,7 +1333,7 @@
     {
      "ticker": "VLO",
      "shares": "-5.1M",
-     "value": "$1.7B",
+     "value": "$1.8B",
      "flow": "-4.22%"
     },
     {
@@ -1299,67 +1345,21 @@
     {
      "ticker": "EOG",
      "shares": "-4.1M",
-     "value": "$618M",
+     "value": "$611M",
      "flow": "-1.50%"
     }
    ],
-   "maxFlow": 50.19
-  },
-  {
-   "name": "Materials",
-   "code": "XLB",
-   "netFlow": 3.02,
-   "topBuyStocks": [
-    {
-     "ticker": "APD",
-     "shares": "+5.8M",
-     "value": "$1.8B",
-     "flow": "+5.55%"
-    },
-    {
-     "ticker": "FCX",
-     "shares": "+27.8M",
-     "value": "$1.4B",
-     "flow": "+5.31%"
-    },
-    {
-     "ticker": "DOW",
-     "shares": "+16.2M",
-     "value": "$485M",
-     "flow": "+5.84%"
-    },
-    {
-     "ticker": "SHW",
-     "shares": "+980K",
-     "value": "$353M",
-     "flow": "+1.19%"
-    },
-    {
-     "ticker": "LIN",
-     "shares": "+261K",
-     "value": "$138M",
-     "flow": "+0.15%"
-    }
-   ],
-   "topSellStocks": [
-    {
-     "ticker": "NEM",
-     "shares": "-11.3M",
-     "value": "$1.2B",
-     "flow": "-2.78%"
-    }
-   ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Health Care",
    "code": "XLV",
-   "netFlow": -0.73,
+   "netFlow": -0.85,
    "topBuyStocks": [
     {
      "ticker": "JNJ",
      "shares": "+7.1M",
-     "value": "$2.0B",
+     "value": "$1.9B",
      "flow": "+0.87%"
     },
     {
@@ -1371,7 +1371,7 @@
     {
      "ticker": "ISRG",
      "shares": "+506K",
-     "value": "$217M",
+     "value": "$213M",
      "flow": "+0.40%"
     }
    ],
@@ -1379,7 +1379,7 @@
     {
      "ticker": "MRK",
      "shares": "-15.1M",
-     "value": "$2.1B",
+     "value": "$2.2B",
      "flow": "-1.64%"
     },
     {
@@ -1391,27 +1391,27 @@
     {
      "ticker": "UNH",
      "shares": "-2.5M",
-     "value": "$876M",
+     "value": "$899M",
      "flow": "-0.71%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Financials",
    "code": "XLF",
-   "netFlow": -1.06,
+   "netFlow": -0.94,
    "topBuyStocks": [
     {
      "ticker": "V",
      "shares": "+16.4M",
-     "value": "$7.0B",
+     "value": "$7.1B",
      "flow": "+2.77%"
     },
     {
      "ticker": "BAC",
      "shares": "+6.8M",
-     "value": "$330M",
+     "value": "$316M",
      "flow": "+0.26%"
     }
    ],
@@ -1419,7 +1419,7 @@
     {
      "ticker": "GS",
      "shares": "-3.2M",
-     "value": "$2.7B",
+     "value": "$2.6B",
      "flow": "-3.02%"
     },
     {
@@ -1435,23 +1435,23 @@
      "flow": "-0.83%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   },
   {
    "name": "Industrials",
    "code": "XLI",
-   "netFlow": -1.47,
+   "netFlow": -2.64,
    "topBuyStocks": [
     {
      "ticker": "LMT",
      "shares": "+1.6M",
-     "value": "$996M",
+     "value": "$1.0B",
      "flow": "+1.68%"
     },
     {
      "ticker": "CAT",
      "shares": "+579K",
-     "value": "$333M",
+     "value": "$340M",
      "flow": "+0.34%"
     }
    ],
@@ -1459,121 +1459,121 @@
     {
      "ticker": "GE",
      "shares": "-7.0M",
-     "value": "$2.3B",
+     "value": "$2.4B",
      "flow": "-1.70%"
+    },
+    {
+     "ticker": "BA",
+     "shares": "-6.8M",
+     "value": "$1.1B",
+     "flow": "-2.09%"
     },
     {
      "ticker": "RTX",
      "shares": "-1.6M",
-     "value": "$312M",
+     "value": "$324M",
      "flow": "-0.29%"
-    },
-    {
-     "ticker": "HON",
-     "shares": "-730K",
-     "value": "$165M",
-     "flow": "-0.59%"
     }
    ],
-   "maxFlow": 50.19
+   "maxFlow": 49.25
   }
  ],
  "bubbles": [
   {
    "ticker": "NVDA",
-   "sizeB": 2605.9,
+   "sizeB": 2400.2,
    "qoqChg": -0.82,
-   "perf3M": -31.6
+   "perf3M": -39.6
   },
   {
    "ticker": "MSFT",
-   "sizeB": 2787.7,
+   "sizeB": 2571.2,
    "qoqChg": 1.97,
-   "perf3M": -3.6
+   "perf3M": -9.8
   },
   {
    "ticker": "AAPL",
-   "sizeB": 3428.0,
+   "sizeB": 3342.5,
    "qoqChg": 0.93,
-   "perf3M": 12.0
+   "perf3M": 8.2
   },
   {
    "ticker": "AMZN",
-   "sizeB": 1922.1,
+   "sizeB": 1901.3,
    "qoqChg": -0.61,
-   "perf3M": -0.9
+   "perf3M": -1.5
   },
   {
    "ticker": "GOOGL",
-   "sizeB": 2905.0,
+   "sizeB": 2836.1,
    "qoqChg": 0.2,
-   "perf3M": -13.8
+   "perf3M": -15.7
   },
   {
    "ticker": "META",
-   "sizeB": 1271.7,
+   "sizeB": 1259.4,
    "qoqChg": 1.87,
-   "perf3M": 10.5
+   "perf3M": 1.5
   },
   {
    "ticker": "AVGO",
-   "sizeB": 1242.0,
+   "sizeB": 1206.6,
    "qoqChg": -0.2,
-   "perf3M": -11.6
+   "perf3M": -11.2
   },
   {
    "ticker": "JPM",
-   "sizeB": 650.8,
+   "sizeB": 637.7,
    "qoqChg": -0.62,
-   "perf3M": -8.4
+   "perf3M": -10.9
   },
   {
    "ticker": "LLY",
-   "sizeB": 1069.6,
+   "sizeB": 1087.2,
    "qoqChg": -0.18,
-   "perf3M": 21.3
+   "perf3M": 24.1
   },
   {
    "ticker": "TSLA",
-   "sizeB": 731.5,
+   "sizeB": 727.2,
    "qoqChg": 6.61,
-   "perf3M": 12.3
+   "perf3M": 16.0
   },
   {
    "ticker": "XOM",
-   "sizeB": 448.1,
+   "sizeB": 448.2,
    "qoqChg": 0.45,
-   "perf3M": 1.4
+   "perf3M": 2.4
   },
   {
    "ticker": "CRM",
-   "sizeB": 135.0,
+   "sizeB": 124.5,
    "qoqChg": -3.6,
-   "perf3M": -23.9
+   "perf3M": -30.4
   }
  ],
  "bySymbol": {
   "AAPL": {
    "instPct": 66.5,
-   "holders": 7790,
+   "holders": 7792,
    "flowPct": 0.93,
    "trend": "Neutral"
   },
   "ABBV": {
    "instPct": 77.6,
-   "holders": 5386,
+   "holders": 5390,
    "flowPct": 0.67,
    "trend": "Neutral"
   },
   "AEP": {
    "instPct": 94.1,
-   "holders": 2406,
+   "holders": 2409,
    "flowPct": 6.65,
    "trend": "Accumulation"
   },
   "AMD": {
    "instPct": 75.3,
-   "holders": 5246,
+   "holders": 5253,
    "flowPct": 5.35,
    "trend": "Accumulation"
   },
@@ -1585,181 +1585,187 @@
   },
   "AMZN": {
    "instPct": 69.1,
-   "holders": 7996,
+   "holders": 7998,
    "flowPct": -0.61,
    "trend": "Neutral"
   },
   "APD": {
-   "instPct": 94.5,
-   "holders": 2245,
+   "instPct": 94.6,
+   "holders": 2247,
    "flowPct": 5.55,
    "trend": "Accumulation"
   },
   "AVGO": {
    "instPct": 79.7,
-   "holders": 6310,
+   "holders": 6309,
    "flowPct": -0.2,
    "trend": "Neutral"
   },
+  "BA": {
+   "instPct": 76.5,
+   "holders": 3062,
+   "flowPct": -2.09,
+   "trend": "Distribution"
+  },
   "BAC": {
-   "instPct": 71.7,
-   "holders": 4560,
+   "instPct": 71.8,
+   "holders": 4561,
    "flowPct": 0.26,
    "trend": "Neutral"
   },
   "BKNG": {
-   "instPct": 97.8,
-   "holders": 2865,
+   "instPct": 97.9,
+   "holders": 2869,
    "flowPct": -5.48,
    "trend": "Distribution"
   },
   "BRK-B": {
    "instPct": 67.5,
-   "holders": 5980,
+   "holders": 5985,
    "flowPct": 1.14,
    "trend": "Accumulation"
   },
   "CAT": {
    "instPct": 74.5,
-   "holders": 4828,
+   "holders": 4826,
    "flowPct": 0.34,
    "trend": "Neutral"
   },
   "CEG": {
    "instPct": 85.1,
-   "holders": 2536,
+   "holders": 2537,
    "flowPct": 3.95,
    "trend": "Accumulation"
   },
   "COP": {
    "instPct": 87.6,
-   "holders": 3229,
+   "holders": 3232,
    "flowPct": 1.04,
    "trend": "Accumulation"
   },
   "COST": {
    "instPct": 74.5,
-   "holders": 5191,
+   "holders": 5189,
    "flowPct": 1.4,
    "trend": "Accumulation"
   },
   "CRM": {
-   "instPct": 83.9,
-   "holders": 3719,
+   "instPct": 86.8,
+   "holders": 3717,
    "flowPct": -3.6,
    "trend": "Distribution"
   },
   "CSCO": {
-   "instPct": 82.5,
-   "holders": 5156,
+   "instPct": 82.6,
+   "holders": 5153,
    "flowPct": 1.33,
    "trend": "Accumulation"
   },
   "CVX": {
    "instPct": 72.1,
-   "holders": 5171,
+   "holders": 5177,
    "flowPct": 2.73,
    "trend": "Accumulation"
   },
   "DIS": {
    "instPct": 79.4,
-   "holders": 3917,
+   "holders": 3921,
    "flowPct": -2.79,
    "trend": "Distribution"
   },
   "DOW": {
-   "instPct": 79.0,
-   "holders": 1588,
+   "instPct": 79.1,
+   "holders": 1587,
    "flowPct": 5.84,
    "trend": "Accumulation"
   },
   "DUK": {
    "instPct": 71.1,
-   "holders": 2933,
+   "holders": 2934,
    "flowPct": -0.03,
    "trend": "Neutral"
   },
   "EOG": {
    "instPct": 97.3,
-   "holders": 2185,
+   "holders": 2183,
    "flowPct": -1.5,
    "trend": "Distribution"
   },
   "EQIX": {
    "instPct": 100.9,
-   "holders": 1997,
+   "holders": 1993,
    "flowPct": 1.42,
    "trend": "Accumulation"
   },
   "F": {
    "instPct": 70.0,
-   "holders": 2267,
+   "holders": 2265,
    "flowPct": 1.91,
    "trend": "Accumulation"
   },
   "FCX": {
    "instPct": 89.0,
-   "holders": 2649,
+   "holders": 2652,
    "flowPct": 5.31,
    "trend": "Accumulation"
   },
   "GE": {
    "instPct": 80.6,
-   "holders": 4114,
+   "holders": 4119,
    "flowPct": -1.7,
    "trend": "Distribution"
   },
   "GOOGL": {
    "instPct": 80.8,
-   "holders": 7486,
+   "holders": 7485,
    "flowPct": 0.2,
    "trend": "Neutral"
   },
   "GS": {
    "instPct": 75.1,
-   "holders": 3989,
+   "holders": 3986,
    "flowPct": -3.02,
    "trend": "Distribution"
   },
   "HD": {
    "instPct": 76.4,
-   "holders": 4950,
+   "holders": 4951,
    "flowPct": 1.87,
    "trend": "Accumulation"
   },
   "HON": {
    "instPct": 82.4,
-   "holders": 2846,
+   "holders": 2849,
    "flowPct": -0.59,
    "trend": "Neutral"
   },
   "INTC": {
    "instPct": 69.1,
-   "holders": 4535,
+   "holders": 4539,
    "flowPct": 4.57,
    "trend": "Accumulation"
   },
   "ISRG": {
    "instPct": 88.7,
-   "holders": 3144,
+   "holders": 3145,
    "flowPct": 0.4,
    "trend": "Neutral"
   },
   "JNJ": {
    "instPct": 77.2,
-   "holders": 5932,
+   "holders": 5930,
    "flowPct": 0.87,
    "trend": "Neutral"
   },
   "JPM": {
    "instPct": 75.5,
-   "holders": 6470,
+   "holders": 6471,
    "flowPct": -0.62,
    "trend": "Neutral"
   },
   "KO": {
    "instPct": 68.3,
-   "holders": 4739,
+   "holders": 4744,
    "flowPct": 1.57,
    "trend": "Accumulation"
   },
@@ -1771,79 +1777,79 @@
   },
   "LLY": {
    "instPct": 85.7,
-   "holders": 5947,
+   "holders": 5952,
    "flowPct": -0.18,
    "trend": "Neutral"
   },
   "LMT": {
    "instPct": 76.4,
-   "holders": 3387,
+   "holders": 3388,
    "flowPct": 1.68,
    "trend": "Accumulation"
   },
   "MA": {
    "instPct": 91.5,
-   "holders": 4934,
+   "holders": 4935,
    "flowPct": -0.83,
    "trend": "Neutral"
   },
   "META": {
    "instPct": 78.7,
-   "holders": 6816,
+   "holders": 6821,
    "flowPct": 1.87,
    "trend": "Accumulation"
   },
   "MPC": {
    "instPct": 79.7,
-   "holders": 2810,
+   "holders": 2813,
    "flowPct": -3.62,
    "trend": "Distribution"
   },
   "MRK": {
    "instPct": 82.4,
-   "holders": 5022,
+   "holders": 5016,
    "flowPct": -1.64,
    "trend": "Distribution"
   },
   "MS": {
    "instPct": 62.8,
-   "holders": 3470,
+   "holders": 3471,
    "flowPct": -1.5,
    "trend": "Distribution"
   },
   "MSFT": {
    "instPct": 76.9,
-   "holders": 8306,
+   "holders": 8305,
    "flowPct": 1.97,
    "trend": "Accumulation"
   },
   "NEE": {
-   "instPct": 87.8,
-   "holders": 3792,
+   "instPct": 87.9,
+   "holders": 3795,
    "flowPct": 1.68,
    "trend": "Accumulation"
   },
   "NEM": {
    "instPct": 81.8,
-   "holders": 2656,
+   "holders": 2659,
    "flowPct": -2.78,
    "trend": "Distribution"
   },
   "NFLX": {
-   "instPct": 82.7,
-   "holders": 4470,
+   "instPct": 82.8,
+   "holders": 4472,
    "flowPct": 2.65,
    "trend": "Accumulation"
   },
   "NKE": {
-   "instPct": 83.6,
-   "holders": 2321,
+   "instPct": 83.5,
+   "holders": 2319,
    "flowPct": 5.66,
    "trend": "Accumulation"
   },
   "NVDA": {
    "instPct": 71.6,
-   "holders": 7816,
+   "holders": 7819,
    "flowPct": -0.82,
    "trend": "Neutral"
   },
@@ -1855,61 +1861,61 @@
   },
   "ORCL": {
    "instPct": 44.6,
-   "holders": 4487,
+   "holders": 4489,
    "flowPct": 7.3,
    "trend": "Accumulation"
   },
   "OXY": {
    "instPct": 60.1,
-   "holders": 1749,
+   "holders": 1751,
    "flowPct": 2.12,
    "trend": "Accumulation"
   },
   "PEP": {
-   "instPct": 80.1,
-   "holders": 4284,
+   "instPct": 80.0,
+   "holders": 4281,
    "flowPct": 1.96,
    "trend": "Accumulation"
   },
   "PG": {
    "instPct": 72.2,
-   "holders": 5056,
+   "holders": 5055,
    "flowPct": 1.36,
    "trend": "Accumulation"
   },
   "PLD": {
    "instPct": 99.3,
-   "holders": 2398,
+   "holders": 2399,
    "flowPct": 6.51,
    "trend": "Accumulation"
   },
   "PSA": {
    "instPct": 86.8,
-   "holders": 1606,
+   "holders": 1607,
    "flowPct": 4.94,
    "trend": "Accumulation"
   },
   "PSX": {
    "instPct": 80.9,
-   "holders": 2917,
+   "holders": 2921,
    "flowPct": 0.8,
    "trend": "Neutral"
   },
   "RTX": {
    "instPct": 82.8,
-   "holders": 4174,
+   "holders": 4177,
    "flowPct": -0.29,
    "trend": "Neutral"
   },
   "SHW": {
    "instPct": 84.8,
-   "holders": 2309,
+   "holders": 2308,
    "flowPct": 1.19,
    "trend": "Accumulation"
   },
   "SO": {
    "instPct": 73.6,
-   "holders": 2793,
+   "holders": 2795,
    "flowPct": 0.36,
    "trend": "Neutral"
   },
@@ -1920,14 +1926,14 @@
    "trend": "Neutral"
   },
   "TGT": {
-   "instPct": 90.0,
-   "holders": 2608,
+   "instPct": 90.3,
+   "holders": 2614,
    "flowPct": -0.13,
    "trend": "Neutral"
   },
   "TMUS": {
    "instPct": 42.3,
-   "holders": 2262,
+   "holders": 2261,
    "flowPct": -4.16,
    "trend": "Distribution"
   },
@@ -1945,19 +1951,19 @@
   },
   "V": {
    "instPct": 89.7,
-   "holders": 6065,
+   "holders": 6071,
    "flowPct": 2.77,
    "trend": "Accumulation"
   },
   "VLO": {
    "instPct": 86.8,
-   "holders": 2797,
+   "holders": 2801,
    "flowPct": -4.22,
    "trend": "Distribution"
   },
   "VST": {
-   "instPct": 88.4,
-   "holders": 1891,
+   "instPct": 88.5,
+   "holders": 1894,
    "flowPct": 0.59,
    "trend": "Neutral"
   },
@@ -1969,7 +1975,7 @@
   },
   "WELL": {
    "instPct": 100.1,
-   "holders": 2272,
+   "holders": 2271,
    "flowPct": 3.35,
    "trend": "Accumulation"
   },
@@ -1981,12 +1987,10 @@
   },
   "XOM": {
    "instPct": 67.7,
-   "holders": 5424,
+   "holders": 5426,
    "flowPct": 0.45,
    "trend": "Neutral"
   }
  },
- "missing": [
-  "BA"
- ]
+ "missing": []
 }
